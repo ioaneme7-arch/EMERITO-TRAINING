@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#08090b" />
+  <meta name="description" content="EMERITO TRAINING: entrenamiento, progreso físico y preparación física en una sola aplicación." />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="EMERITO" />
+  <link rel="stylesheet" href="styles.css" />
+  <title>EMERITO TRAINING — Performance System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#inicio" aria-label="EMERITO TRAINING inicio">
+        <span class="brand-mark">E<span>.</span></span>
+        <span class="brand-copy"><strong>EMERITO</strong><small>TRAINING</small></span>
+      </a>
+      <div class="side-label">MENÚ PRINCIPAL</div>
+      <nav class="main-nav" id="mainNav">
+        <button class="nav-item active" data-page="inicio"><span class="nav-icon">▦</span><span>Resumen</span></button>
+        <button class="nav-item" data-page="entrenar"><span class="nav-icon">◉</span><span>Entrenamiento</span></button>
+        <button class="nav-item" data-page="ejercicios"><span class="nav-icon">▦</span><span>Biblioteca de ejercicios</span></button>
+        <button class="nav-item" data-page="rutinas"><span class="nav-icon">▤</span><span>Mis rutinas</span></button>
+        <button class="nav-item" data-page="progreso"><span class="nav-icon">↗</span><span>Progreso físico</span></button>
+        <button class="nav-item" data-page="bombero"><span class="nav-icon">⌁</span><span>Preparación física</span></button>
+        <button class="nav-item" data-page="recuperacion"><span class="nav-icon">◌</span><span>Recuperación</span></button>
+        <button class="nav-item" data-page="nutricion"><span class="nav-icon">◒</span><span>Nutrición</span></button>
+        <button class="nav-item" data-page="asistente"><span class="nav-icon">✳</span><span>Coach Emerito</span></button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="profile-mini"><div class="avatar">E</div><div><strong id="sideName">Emerito</strong><small>Mi espacio personal</small></div></div>
+        <button class="nav-item" data-page="ajustes"><span class="nav-icon">⚙</span><span>Ajustes y datos</span></button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <button class="mobile-menu" id="mobileMenu" aria-label="Abrir menú">☰</button>
+        <div class="breadcrumb"><span>EMERITO TRAINING</span><b>/</b><strong id="pageTitle">Resumen</strong></div>
+        <div class="topbar-right"><span class="today-label" id="todayLabel"></span><button class="top-avatar" data-page="ajustes" title="Perfil">E</button></div>
+      </header>
+      <div class="page-wrap" id="pageContent" aria-live="polite"></div>
+      <footer class="app-footer"><span>EMERITO TRAINING</span><span>Tu progreso, registrado con criterio.</span></footer>
+    </main>
+  </div>
+  <nav class="mobile-bottom-nav" id="mobileBottomNav" aria-label="Navegación principal">
+    <button data-page="inicio"><span>⌂</span><small>Inicio</small></button>
+    <button data-page="ejercicios"><span>▦</span><small>Ejercicios</small></button>
+    <button data-page="entrenar" class="mobile-nav-main"><span>＋</span><small>Entrenar</small></button>
+    <button data-page="rutinas"><span>▤</span><small>Rutinas</small></button>
+    <button data-page="progreso"><span>↗</span><small>Progreso</small></button>
+  </nav>
+  <div id="modalRoot"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="cloud.js"></script>
+  <script src="app.js"></script>
+  <script src="integrations.js"></script>
+  <script>
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+    }
+  </script>
+</body>
+</html>

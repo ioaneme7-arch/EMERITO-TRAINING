@@ -1,0 +1,6 @@
+{
+  "functions": {
+    "api/coach.js": { "maxDuration": 30 },
+    "api/videos.js": { "maxDuration": 15 }
+  }
+}

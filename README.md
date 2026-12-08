@@ -1,1 +1,93 @@
-# EMERITO-TRAINING
+# EMERITO TRAINING V4.2 — IA, vídeos y sincronización
+
+Aplicación web progresiva de entrenamiento para escritorio y iPhone. Mantiene el almacenamiento local y añade tres integraciones reales: entrenador generativo con OpenAI, demostraciones de ejercicios desde YouTube y cuentas/sincronización entre dispositivos con Supabase.
+
+## Ejecutar en Windows
+
+1. Descomprime el ZIP.
+2. Ejecuta `INICIAR_EN_WINDOWS.bat`.
+3. Se abrirá `http://127.0.0.1:8765/`.
+4. El servidor simple de Python sirve la interfaz, pero no ejecuta las funciones serverless `/api`. Para probar IA y vídeos localmente, usa Vercel CLI (`npm i -g vercel`, después `vercel dev`) o publica el proyecto en Vercel.
+
+## Publicar para iPhone
+
+Esta entrega es una PWA instalable (no una app nativa distribuida por App Store). Requiere HTTPS para instalarse correctamente desde Safari.
+
+1. Sube el contenido completo de esta carpeta a un repositorio Git.
+2. Importa el repositorio en Vercel, sin comando de build.
+3. Configura las variables de entorno indicadas más abajo.
+4. Despliega y abre la URL HTTPS desde Safari en el iPhone.
+5. Safari → Compartir → Añadir a pantalla de inicio.
+6. Configura Supabase e inicia sesión con la misma cuenta en PC y móvil.
+
+## Integración 1 — Coach con IA generativa
+
+El endpoint `api/coach.js` utiliza la OpenAI Responses API. La clave privada permanece en Vercel y nunca se introduce en el navegador.
+
+Variables de entorno en Vercel:
+
+- `OPENAI_API_KEY`: clave de API de OpenAI.
+- `COACH_ACCESS_TOKEN`: token aleatorio largo para proteger el endpoint. Crea uno propio y guárdalo también en Ajustes de EMERITO.
+- `OPENAI_MODEL`: opcional; modelo disponible en tu cuenta de API. Por defecto `gpt-4.1-mini`.
+
+En la aplicación: Ajustes y datos → Coach Emerito con IA → introduce `COACH_ACCESS_TOKEN` → Guardar → Probar conexión IA.
+
+Si la API no está configurada o falla, el entrenador lo indica y usa las reglas locales; no simula que la respuesta procede de IA generativa. La API se factura por separado; una suscripción de ChatGPT no incluye saldo de API.
+
+## Integración 2 — Vídeos reales de ejercicios
+
+El endpoint `api/videos.js` busca vídeos públicos embebibles mediante YouTube Data API v3. La ficha de cada ejercicio muestra un reproductor y hasta cinco resultados.
+
+1. Abre Google Cloud Console y crea/selecciona un proyecto.
+2. Activa YouTube Data API v3.
+3. Crea una API key y, si es posible, restringe su uso a YouTube Data API.
+4. Añade `YOUTUBE_API_KEY` como variable de entorno de Vercel.
+5. Despliega de nuevo.
+
+La búsqueda usa `search.list`, que tiene una cuota limitada (consulta la cuota vigente del proyecto). EMERITO cachea los resultados durante seis horas. Si no se configura la API, la ficha conserva un enlace de búsqueda directa en YouTube.
+
+Los vídeos los publican terceros. La aplicación no garantiza que todos sean una instrucción técnica correcta: revisa el canal, la variante y la ejecución antes de imitarla.
+
+## Integración 3 — Cuentas y sincronización PC/iPhone
+
+Se utiliza el proyecto Supabase EMERITO existente y una tabla Postgres `emerito_user_data` protegida mediante Row Level Security. La tabla ya está creada y verificada. La URL y la clave pública publicable del proyecto ya vienen configuradas en esta entrega.
+
+1. El proyecto Supabase EMERITO ya está conectado y la tabla `emerito_user_data` ya está creada con RLS.
+2. Abre Ajustes y datos y crea una cuenta con correo y contraseña. Si Supabase tiene confirmación por correo activada, confirma el mensaje recibido antes de iniciar sesión.
+3. En tu primer dispositivo pulsa **Subir datos de este dispositivo**.
+4. En el segundo dispositivo inicia sesión y pulsa **Descargar datos de la nube**. La descarga sustituye los datos locales de entrenamiento; las fotos locales se conservan.
+
+Tras la primera subida/descarga, se activa la sincronización automática con un pequeño retardo después de guardar cambios. Usa el mismo usuario en ambos dispositivos. Evita editar la misma rutina simultáneamente en dos dispositivos: el registro completo más reciente prevalecerá al sincronizar.
+
+### Datos que se sincronizan
+
+Rutinas, entrenamientos, pesos, medidas, recuperación, nutrición, pruebas físicas, favoritos, ejercicios personalizados y perfil.
+
+### Datos que no se sincronizan
+
+Las fotografías de progreso (se quedan en cada dispositivo), las claves/tokens de acceso del coach y las credenciales de Supabase. Exporta una copia JSON periódicamente como respaldo independiente.
+
+La clave `anon`/`publishable` está diseñada para estar en el cliente, pero la seguridad depende de que el script SQL se haya ejecutado y RLS permanezca activado. Nunca pegues la clave `service_role` en la aplicación.
+
+## Variables de entorno resumidas
+
+Consulta `.env.example`. Configúralas en Vercel → Project → Settings → Environment Variables. No las subas al repositorio.
+
+## Archivos
+
+- `index.html`, `styles.css`, `app.js`: interfaz y lógica de entrenamiento.
+- `cloud.js`: autenticación y sincronización Supabase.
+- `integrations.js`: interacción de ajustes, diagnóstico IA y reproductor de vídeos.
+- `api/coach.js`: endpoint protegido de IA.
+- `api/videos.js`: búsqueda de vídeos YouTube.
+- `supabase-setup.sql`: tabla y políticas RLS.
+- `vercel.json`: configuración de funciones serverless.
+- `sw.js`: caché PWA.
+
+## Privacidad y límites
+
+- El coach online recibe la pregunta y un resumen limitado del historial de entrenamiento, recuperación y peso. No recibe el nombre ni las notas del perfil.
+- Supabase almacena una copia de los datos sincronizables en tu proyecto. Las políticas RLS limitan las filas a su propietario.
+- YouTube recibe búsquedas de nombres de ejercicios.
+- Las fotos no se suben.
+- Los consejos son orientativos, no observan tu técnica en directo y no sustituyen a un profesional sanitario o entrenador presencial.
