@@ -244,7 +244,7 @@ function normalizeMuscleLabel(value){
 function remoteExerciseToLocal(item){
   const name=item.name_es||item.name_en||'Ejercicio';
   const muscle=normalizeMuscleLabel(item.primary_muscles?.[0]||item.body_part);
-  const imageBase='https://exercise-dataset.com/';
+  const imageBase='https://raw.githubusercontent.com/RepDB/exercise-dataset/240f80216db18050f19d9cd8402ca126476d2b96/';
   const start=item.images?.flat?.start||item.images?.flat?.main;
   const peak=item.images?.flat?.peak||start;
   const equipment=item.equipment?String(item.equipment).replaceAll('_',' '):'Peso corporal';
@@ -262,7 +262,7 @@ function exerciseImageMarkup(ex,large=false){
    source=remoteExerciseCatalog.find(x=>x.videoUrl&&(wanted.includes(String(x.nameEn||'').toLowerCase())||wanted.includes(String(x.name||'').toLowerCase())))||ex;
   }
   if(source.videoUrl)return `<div class="exercise-video-demo ${large?'large':''}" data-video-container><video muted autoplay loop playsinline webkit-playsinline preload="metadata" data-video-src="${esc(source.videoUrl)}" aria-label="Vídeo demostrativo de ${esc(ex.name)}"></video><button type="button" class="video-play-fallback" data-action="play-exercise-video">▶ Reproducir demostración</button><span class="media-source">VÍDEO DEMOSTRATIVO</span></div>`;
-  if(source.imageStart)return `<div class="repdb-motion ${large?'large':''}"><img class="repdb-pose start" src="${esc(source.imageStart)}" alt="${esc(ex.name)}: posición inicial" loading="lazy"><img class="repdb-pose peak" src="${esc(source.imagePeak||source.imageStart)}" alt="${esc(ex.name)}: posición final" loading="lazy"><span class="media-source">ILUSTRACIÓN · REPDB</span></div>`;
+  if(source.imageStart)return `<div class="repdb-motion ${large?'large':''}" data-repdb-motion><img class="repdb-pose start" src="${esc(source.imageStart)}" alt="${esc(ex.name)}: posición inicial" loading="eager" decoding="async"><img class="repdb-pose peak" src="${esc(source.imagePeak||source.imageStart)}" alt="${esc(ex.name)}: posición final" loading="eager" decoding="async"><span class="media-source">DEMOSTRACIÓN DEL MOVIMIENTO</span></div>`;
   return exerciseDemo(ex).replace(/<a href="[^"]*" target="_blank" rel="noopener">Ver vídeos ↗<\/a>/, '<span class="demo-view-tag">MOVIMIENTO</span>');
 }
 function muscleAtlasSVG(ex){
@@ -801,3 +801,10 @@ document.addEventListener('submit',async e=>{const form=e.target.closest('form[d
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-action="exercise-note"]');if(!b)return;const ex=state.activeSession?.exercises?.[number(b.dataset.e)];if(!ex)return;const note=prompt('Nota para '+ex.name,ex.note||'');if(note===null)return;ex.note=note.trim();await persist();render();});
 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-action="play-exercise-video"]');if(!b)return;const box=b.closest('.exercise-video-demo'),v=box?.querySelector('video');if(!v)return;v.muted=true;v.setAttribute('playsinline','');if(!v.src){v.src=v.dataset.videoSrc;v.load();}v.play().then(()=>box.classList.remove('video-tap-to-play')).catch(()=>toast('No se pudo reproducir el vídeo. Comprueba la conexión.'));});
+
+/* RepDB WebP recovery: retry through the pinned GitHub source if CDN image fails. */
+document.addEventListener('error',e=>{
+ const img=e.target;if(!(img instanceof HTMLImageElement)||!img.classList.contains('repdb-pose')||img.dataset.retried)return;
+ const path=img.src.match(/images\/flat\/[^?#]+\.webp(?:[?#].*)?$/)?.[0];
+ if(!path)return;img.dataset.retried='1';img.src='https://raw.githubusercontent.com/RepDB/exercise-dataset/240f80216db18050f19d9cd8402ca126476d2b96/'+path.split('?')[0];
+},true);
