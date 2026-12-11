@@ -263,7 +263,7 @@ function exerciseImageMarkup(ex,large=false){
   }
   if(source.videoUrl)return `<div class="exercise-video-demo ${large?'large':''}"><video muted autoplay loop playsinline webkit-playsinline preload="none" data-video-src="${esc(source.videoUrl)}" aria-label="Vídeo demostrativo de ${esc(ex.name)}"></video><span class="media-source">VÍDEO DEMOSTRATIVO</span></div>`;
   if(source.imageStart)return `<div class="repdb-motion ${large?'large':''}"><img class="repdb-pose start" src="${esc(source.imageStart)}" alt="${esc(ex.name)}: posición inicial" loading="lazy"><img class="repdb-pose peak" src="${esc(source.imagePeak||source.imageStart)}" alt="${esc(ex.name)}: posición final" loading="lazy"><span class="media-source">ILUSTRACIÓN · REPDB</span></div>`;
-  return exerciseDemo(ex).replace(/<a href="[^"]*" target="_blank" rel="noopener">Ver vídeos ↗<\\/a>/, '<span class="demo-view-tag">MOVIMIENTO</span>');
+  return exerciseDemo(ex).replace(/<a href="[^"]*" target="_blank" rel="noopener">Ver vídeos ↗<\/a>/, '<span class="demo-view-tag">MOVIMIENTO</span>');
 }
 function muscleAtlasSVG(ex){
   const m=String(ex.muscle||'').toLowerCase();
