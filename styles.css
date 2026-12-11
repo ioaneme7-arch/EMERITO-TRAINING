@@ -480,3 +480,8 @@ body.modal-open{overflow:hidden!important;overscroll-behavior:none}
  .hevy-exercise-icon .exercise-video-demo{min-height:48px!important;height:48px!important}
  .hevy-exercise-icon .exercise-video-demo video{min-height:48px!important}
 }
+
+/* Critical iOS fix: an empty fixed modal root must never intercept taps. */
+#modalRoot:empty{display:none!important;pointer-events:none!important}
+#modalRoot:not(:empty){pointer-events:auto!important}
+#modalRoot .modal-backdrop,#modalRoot .modal{pointer-events:auto!important}
