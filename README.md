@@ -91,3 +91,12 @@ Consulta `.env.example`. Configúralas en Vercel → Project → Settings → En
 - YouTube recibe búsquedas de nombres de ejercicios.
 - Las fotos no se suben.
 - Los consejos son orientativos, no observan tu técnica en directo y no sustituyen a un profesional sanitario o entrenador presencial.
+
+
+## Biblioteca ampliada de ejercicios
+
+La aplicación combina dos bibliotecas gratuitas:
+- **RepDB Exercise Dataset:** 708 ejercicios, ilustraciones de inicio/pico e instrucciones en español. Uso dentro de la app permitido con el crédito visible "Exercise data by RepDB (repdb.co)". Las imágenes de su versión gratuita son ilustraciones fijas, no vídeos.
+- **Workout Free Videos:** 57 demostraciones MP4 en bucle (4–8 segundos), formato 1280×720 y licencia CC0 1.0. Se cargan solo al acercarse a la pantalla para reducir consumo de datos.
+
+Las demostraciones MP4 disponibles se muestran como vídeo en bucle. En el resto se muestran las dos poses disponibles de RepDB. Las rutinas guardan el nombre, músculo, series, repeticiones y descanso con independencia de la fuente visual.
