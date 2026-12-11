@@ -255,13 +255,13 @@ function difficultyLabel(ex){const d=String(ex?.difficulty||'').toLowerCase();if
 function equipmentMatches(ex,filter){if(filter==='Todos')return true;const s=String(ex?.equipment||'').toLowerCase();if(filter==='Peso corporal')return /bodyweight|peso corporal|sin material|^$/.test(s)||/flexiones|plancha|dead bug|burpee|dominadas/.test(String(ex?.name||'').toLowerCase());if(filter==='Mancuernas')return /dumbbell|mancuerna/.test(s);if(filter==='Barra')return /barbell|barra/.test(s);if(filter==='Polea')return /cable|polea/.test(s);if(filter==='Máquina')return /machine|máquina|maquina/.test(s);if(filter==='Kettlebell')return /kettlebell|pesa rusa/.test(s);if(filter==='Cardio')return /cinta|cardio|bicicleta|ergómetro|ergometro|ski erg/.test(s)||ex?.type==='Resistencia';return true;}
 function toggleExerciseFavorite(name){state.favorites=Array.isArray(state.favorites)?state.favorites:[];const i=state.favorites.indexOf(name);if(i>=0)state.favorites.splice(i,1);else state.favorites.push(name);persist().then(()=>{render();toast(i>=0?'Ejercicio quitado de favoritos.':'Ejercicio guardado en favoritos.');});}
 function exerciseImageMarkup(ex,large=false){
-  const aliases={'Press banca con barra':['barbell bench press','bench press'],'Press inclinado con mancuernas':['incline dumbbell bench press','dumbbell incline bench press'],'Remo sentado':['seated cable row','seated row'],'Jalón al pecho':['lat pulldown','cable pulldown'],'Elevaciones laterales':['dumbbell lateral raise','lateral raise'],'Extensión de tríceps en polea':['cable triceps pushdown','triceps pushdown'],'Curl de bíceps':['dumbbell biceps curl','barbell curl','biceps curl'],'Sentadilla':['barbell squat','bodyweight squat'],'Peso muerto rumano':['romanian deadlift'],'Prensa de piernas':['leg press'],'Hip thrust':['barbell hip thrust'],'Dominadas':['pull up','pull-up'],'Aperturas en máquina':['machine chest fly','pec deck'],'Adducción de Cadera (Máquina)':['hip adduction machine','hip adduction']};
+  const aliases={'Press banca con barra':['barbell bench press','bench press'],'Press banca con mancuernas':['dumbbell bench press'],'Press inclinado con mancuernas':['incline bench press','incline dumbbell bench press','dumbbell incline bench press'],'Press inclinado con barra':['incline bench press'],'Press de pecho iso-lateral (máquina)':['machine chest press','chest press'],'Press de pecho iso-lateral':['machine chest press','chest press'],'Remo sentado':['seated cable row','seated row'],'Remo con barra':['bent over row','barbell row'],'Remo con mancuerna':['single arm dumbbell row','dumbbell row'],'Jalón al pecho':['lat pulldown','cable pulldown'],'Jalón al pecho agarre estrecho':['close grip lat pulldown'],'Elevaciones laterales':['dumbbell lateral raise','lateral raise'],'Elevaciones laterales en polea':['cable lateral raise'],'Press militar':['overhead press','military press'],'Press de hombros (máquina)':['machine shoulder press','shoulder press'],'Extensión de tríceps en polea':['cable triceps pushdown','triceps pushdown'],'Extensión de tríceps':['cable triceps pushdown','triceps pushdown'],'Curl de bíceps':['standing barbell curl','biceps curl'],'Curl martillo':['dumbbell hammer curl','hammer curl'],'Sentadilla':['barbell back squat','barbell squat','bodyweight squat'],'Sentadilla hack':['hack squat','machine hack squat'],'Peso muerto rumano':['romanian deadlift','stiff leg deadlift'],'Prensa de piernas':['leg press'],'Hip thrust':['barbell hip thrust'],'Dominadas':['pull up','pull-up'],'Aperturas en máquina':['machine chest fly','pec deck'],'Aperturas con mancuernas':['dumbbell fly'],'Adducción de Cadera (Máquina)':['hip adduction machine','hip adduction'],'Abducción de cadera (máquina)':['hip abduction machine','hip abduction'],'Curl femoral sentado':['seated leg curl'],'Extensión de cuádriceps':['leg extension'],'Gemelos en máquina':['standing machine calf raise','calf raise']};
   let source=ex;
   if(!source.videoUrl&&remoteExerciseCatalog.length){
    const wanted=(aliases[ex.name]||[]).map(x=>x.toLowerCase());
    source=remoteExerciseCatalog.find(x=>x.videoUrl&&(wanted.includes(String(x.nameEn||'').toLowerCase())||wanted.includes(String(x.name||'').toLowerCase())))||ex;
   }
-  if(source.videoUrl)return `<div class="exercise-video-demo ${large?'large':''}"><video muted autoplay loop playsinline webkit-playsinline preload="none" data-video-src="${esc(source.videoUrl)}" aria-label="Vídeo demostrativo de ${esc(ex.name)}"></video><span class="media-source">VÍDEO DEMOSTRATIVO</span></div>`;
+  if(source.videoUrl)return `<div class="exercise-video-demo ${large?'large':''}" data-video-container><video muted autoplay loop playsinline webkit-playsinline preload="metadata" data-video-src="${esc(source.videoUrl)}" aria-label="Vídeo demostrativo de ${esc(ex.name)}"></video><button type="button" class="video-play-fallback" data-action="play-exercise-video">▶ Reproducir demostración</button><span class="media-source">VÍDEO DEMOSTRATIVO</span></div>`;
   if(source.imageStart)return `<div class="repdb-motion ${large?'large':''}"><img class="repdb-pose start" src="${esc(source.imageStart)}" alt="${esc(ex.name)}: posición inicial" loading="lazy"><img class="repdb-pose peak" src="${esc(source.imagePeak||source.imageStart)}" alt="${esc(ex.name)}: posición final" loading="lazy"><span class="media-source">ILUSTRACIÓN · REPDB</span></div>`;
   return exerciseDemo(ex).replace(/<a href="[^"]*" target="_blank" rel="noopener">Ver vídeos ↗<\/a>/, '<span class="demo-view-tag">MOVIMIENTO</span>');
 }
@@ -401,17 +401,17 @@ function workoutVideoToLocal(item){
   return {id:`workout-free-${item.id}`,name:es.name||item.name,nameEn:item.name,muscle,equipment,type,difficulty,tips:cues[0]||'Realiza el movimiento con control.',errors:'Evita compensaciones y utiliza un rango que puedas controlar.',description:cues.join(' '),instructions:cues,videoUrl:new URL(item.video.path,videoBase).href,videoDurationSec:item.video.durationSec,videoSource:'Workout Free Videos · CC0',source:'Workout Free Videos'};
 }
 function observeExerciseVideos(root=document){
-  const videos=[...root.querySelectorAll('video[data-video-src]:not([data-observed])')];
-  if(!videos.length)return;
-  videos.forEach(v=>v.dataset.observed='1');
-  const activate=v=>{if(!v.src){v.src=v.dataset.videoSrc;v.load();}v.play().catch(()=>{});};
-  if(!('IntersectionObserver' in window)){videos.forEach(activate);return;}
-  if(!exerciseVideoObserver){
-    exerciseVideoObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{
-      const v=entry.target;if(entry.isIntersecting)activate(v);else v.pause();
-    }),{rootMargin:'120px 0px'});
-  }
-  videos.forEach(v=>exerciseVideoObserver.observe(v));
+ const videos=[...root.querySelectorAll('video[data-video-src]:not([data-observed])')];
+ videos.forEach(v=>{
+  v.dataset.observed='1';v.muted=true;v.defaultMuted=true;v.playsInline=true;v.setAttribute('muted','');v.setAttribute('playsinline','');v.setAttribute('webkit-playsinline','');v.setAttribute('autoplay','');v.loop=true;v.preload='metadata';
+  const activate=()=>{if(!v.isConnected)return;if(!v.src){v.src=v.dataset.videoSrc;v.load();}const p=v.play();if(p&&p.catch)p.catch(()=>{v.closest('.exercise-video-demo')?.classList.add('video-tap-to-play');});};
+  v.addEventListener('canplay',()=>v.closest('.exercise-video-demo')?.classList.remove('video-tap-to-play'),{once:true});
+  v.addEventListener('error',()=>{v.closest('.exercise-video-demo')?.classList.add('video-unavailable');},{once:true});
+  if('IntersectionObserver' in window){
+   if(!exerciseVideoObserver)exerciseVideoObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{const el=entry.target;if(entry.isIntersecting){if(!el.src){el.src=el.dataset.videoSrc;el.load();}el.play().catch(()=>el.closest('.exercise-video-demo')?.classList.add('video-tap-to-play'));}else el.pause();}),{rootMargin:'260px 0px'});
+   exerciseVideoObserver.observe(v);
+  }else activate();
+ });
 }
 async function loadExtendedExerciseCatalog(){
    if(remoteExerciseLoading)return;remoteExerciseLoading=true;render();
@@ -799,3 +799,5 @@ document.addEventListener('input',e=>{if(e.target.matches('[data-picker-search]'
 document.addEventListener('submit',async e=>{const form=e.target.closest('form[data-form="picker-add"]');if(!form)return;e.preventDefault();const data=Object.fromEntries(new FormData(form).entries()),r=state.routines.find(x=>x.id===form.dataset.routine),ex=catalogExercises().find(x=>x.name===form.dataset.exercise);if(!r||!ex){toast('No se encontró la rutina o el ejercicio.');return;}r.exercises.push({name:ex.name,muscle:ex.muscle||'General',sets:number(data.sets,3),reps:data.reps||'8-12',rest:number(data.rest,90)});await persist();closeModal();routineDetailModal(r);toast(ex.name+' añadido a '+r.name+'.');});
 
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-action="exercise-note"]');if(!b)return;const ex=state.activeSession?.exercises?.[number(b.dataset.e)];if(!ex)return;const note=prompt('Nota para '+ex.name,ex.note||'');if(note===null)return;ex.note=note.trim();await persist();render();});
+
+document.addEventListener('click',e=>{const b=e.target.closest('[data-action="play-exercise-video"]');if(!b)return;const box=b.closest('.exercise-video-demo'),v=box?.querySelector('video');if(!v)return;v.muted=true;v.setAttribute('playsinline','');if(!v.src){v.src=v.dataset.videoSrc;v.load();}v.play().then(()=>box.classList.remove('video-tap-to-play')).catch(()=>toast('No se pudo reproducir el vídeo. Comprueba la conexión.'));});
