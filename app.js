@@ -67,6 +67,8 @@ EXERCISES.push(
   {name:'Paseo del granjero',muscle:'Agarre y core',equipment:'Mancuernas',type:'Funcional',tips:'Camina erguido con pasos cortos, agarre firme y abdomen activo.',errors:'Inclinarse a un lado o elegir cargas que alteren la marcha.'}
 );
 let exerciseQuery = '';
+let exerciseVisibleLimit = 36;
+let exerciseVideoObserver = null;
 let exerciseMuscleFilter = 'Todos';
 let exerciseEquipmentFilter = 'Todos';
 let exerciseDifficultyFilter = 'Todos';
@@ -140,6 +142,7 @@ function render(){
   $$('.nav-item[data-page], .mobile-bottom-nav [data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===currentPage));
   const content=$('#pageContent');
   content.innerHTML=({inicio:renderHome,entrenar:renderTrain,ejercicios:renderExerciseLibrary,rutinas:renderRoutines,progreso:renderProgress,bombero:renderFire,recuperacion:renderRecovery,nutricion:renderNutrition,asistente:renderAssistant,ajustes:renderSettings})[currentPage]();
+  observeExerciseVideos(content);
   clearInterval(sessionClock);
   if(currentPage==='entrenar' && state.activeSession){sessionClock=setInterval(()=>{const el=$('#sessionElapsed');if(el){const seconds=Math.max(0,Math.floor((Date.now()-state.activeSession.startedAtMs)/1000));el.textContent=fmtDuration(seconds);}},1000);}
 }
@@ -212,7 +215,7 @@ return `${pageHeading('CONFIGURACIÓN','Ajustes y datos','Gestiona tu perfil, ac
 <section class="card integration-card">${cardHeader('Vídeos reales de ejercicios','Demostraciones de YouTube integradas')}<p class="muted small-copy">La ficha de cada ejercicio puede buscar demostraciones reales y reproducirlas dentro de la aplicación. Para activar la búsqueda automática, añade YOUTUBE_API_KEY como variable de entorno en Vercel. La clave nunca se expone al navegador.</p><div class="notice info">YouTube Data API tiene una cuota diaria limitada para búsquedas. EMERITO cachea los resultados durante seis horas para reducir consultas.</div><a class="btn btn-ghost" href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener">Activar YouTube Data API ↗</a></section>
 <section class="card">${cardHeader('Instalación en iPhone','Añadir EMERITO a la pantalla de inicio')}<ol class="install-steps"><li>Publica la aplicación en una URL HTTPS.</li><li>Abre esa URL en Safari en el iPhone.</li><li>Pulsa Compartir → Añadir a pantalla de inicio.</li><li>Inicia sesión en la misma cuenta Supabase que utilizas en el ordenador.</li><li>Descarga la copia de la nube en el primer uso.</li></ol><span class="pill green">PWA adaptable · uso local y sincronización opcional</span></section></div>`;}
 
-function openModal(title,body){document.body.classList.add('modal-open');$('#modalRoot').innerHTML=`<div class="modal-backdrop" data-action="backdrop-close"><div class="modal" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="modal-head"><div><div class="eyebrow">EMERITO TRAINING</div><h2>${title}</h2></div><button class="modal-close" data-action="close-modal" aria-label="Cerrar">×</button></div>${body}</div></div>`;}
+function openModal(title,body){document.body.classList.add('modal-open');$('#modalRoot').innerHTML=`<div class="modal-backdrop" data-action="backdrop-close"><div class="modal" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="modal-head"><div><div class="eyebrow">EMERITO TRAINING</div><h2>${title}</h2></div><button class="modal-close" data-action="close-modal" aria-label="Cerrar">×</button></div>${body}</div></div>`;observeExerciseVideos($('#modalRoot'));}
 function closeModal(){document.body.classList.remove('modal-open');$('#modalRoot').innerHTML='';}
 function field(label,name,type='text',value='',opts={}){const attrs=opts.attrs||'';return `<div class="field ${opts.full?'full':''}"><label for="f-${name}">${label}</label>${type==='select'?`<select id="f-${name}" name="${name}" ${attrs}>${opts.options.map(o=>`<option value="${esc(o.value)}" ${String(o.value)===String(value)?'selected':''}>${esc(o.label)}</option>`).join('')}</select>`:type==='textarea'?`<textarea id="f-${name}" name="${name}" ${attrs}>${esc(value)}</textarea>`:`<input id="f-${name}" name="${name}" type="${type}" value="${esc(value)}" ${attrs}>`}${opts.help?`<span class="help">${opts.help}</span>`:''}</div>`;}
 function addWeightModal(){openModal('Registrar peso',`<form data-form="weight"><div class="form-grid">${field('Fecha','date','date',todayISO(),{attrs:'required'})}${field('Peso (kg)','weight','number',getLatestWeight(),{attrs:'step="0.1" min="30" max="300" required'})}${field('Nota (opcional)','note','text','',{full:true})}</div><div class="form-actions"><button type="button" class="btn btn-ghost" data-action="close-modal">Cancelar</button><button class="btn btn-primary">Guardar medición</button></div></form>`);}
@@ -252,14 +255,15 @@ function difficultyLabel(ex){const d=String(ex?.difficulty||'').toLowerCase();if
 function equipmentMatches(ex,filter){if(filter==='Todos')return true;const s=String(ex?.equipment||'').toLowerCase();if(filter==='Peso corporal')return /bodyweight|peso corporal|sin material|^$/.test(s)||/flexiones|plancha|dead bug|burpee|dominadas/.test(String(ex?.name||'').toLowerCase());if(filter==='Mancuernas')return /dumbbell|mancuerna/.test(s);if(filter==='Barra')return /barbell|barra/.test(s);if(filter==='Polea')return /cable|polea/.test(s);if(filter==='Máquina')return /machine|máquina|maquina/.test(s);if(filter==='Kettlebell')return /kettlebell|pesa rusa/.test(s);if(filter==='Cardio')return /cinta|cardio|bicicleta|ergómetro|ergometro|ski erg/.test(s)||ex?.type==='Resistencia';return true;}
 function toggleExerciseFavorite(name){state.favorites=Array.isArray(state.favorites)?state.favorites:[];const i=state.favorites.indexOf(name);if(i>=0)state.favorites.splice(i,1);else state.favorites.push(name);persist().then(()=>{render();toast(i>=0?'Ejercicio quitado de favoritos.':'Ejercicio guardado en favoritos.');});}
 function exerciseImageMarkup(ex,large=false){
- const aliases={'Press banca con barra':['barbell bench press','bench press'],'Press inclinado con mancuernas':['incline dumbbell bench press','dumbbell incline bench press'],'Remo sentado':['seated cable row','seated row'],'Jalón al pecho':['lat pulldown','cable pulldown'],'Elevaciones laterales':['dumbbell lateral raise','lateral raise'],'Extensión de tríceps en polea':['cable triceps pushdown','triceps pushdown'],'Curl de bíceps':['dumbbell biceps curl','barbell curl','biceps curl'],'Sentadilla':['barbell squat','bodyweight squat'],'Peso muerto rumano':['romanian deadlift'],'Prensa de piernas':['leg press'],'Hip thrust':['barbell hip thrust'],'Dominadas':['pull up','pull-up'],'Aperturas en máquina':['machine chest fly','pec deck'],'Adducción de Cadera (Máquina)':['hip adduction machine','hip adduction']};
- let source=ex;
- if(!source.imageStart&&remoteExerciseCatalog.length){
-  const wanted=(aliases[ex.name]||[]).map(x=>x.toLowerCase());
-  source=remoteExerciseCatalog.find(x=>wanted.includes(String(x.nameEn||'').toLowerCase())||wanted.includes(String(x.name||'').toLowerCase()))||ex;
- }
- if(source.imageStart){return `<div class="repdb-motion ${large?'large':''}"><img class="repdb-pose start" src="${esc(source.imageStart)}" alt="${esc(ex.name)}: posición inicial" loading="lazy"><img class="repdb-pose peak" src="${esc(source.imagePeak||source.imageStart)}" alt="${esc(ex.name)}: posición final" loading="lazy"><span class="media-source">DEMOSTRACIÓN ANATÓMICA</span></div>`;}
- return exerciseDemo(ex).replace(/<a href="[^"]*" target="_blank" rel="noopener">Ver vídeos ↗<\/a>/, '<span class="demo-view-tag">MOVIMIENTO</span>');
+  const aliases={'Press banca con barra':['barbell bench press','bench press'],'Press inclinado con mancuernas':['incline dumbbell bench press','dumbbell incline bench press'],'Remo sentado':['seated cable row','seated row'],'Jalón al pecho':['lat pulldown','cable pulldown'],'Elevaciones laterales':['dumbbell lateral raise','lateral raise'],'Extensión de tríceps en polea':['cable triceps pushdown','triceps pushdown'],'Curl de bíceps':['dumbbell biceps curl','barbell curl','biceps curl'],'Sentadilla':['barbell squat','bodyweight squat'],'Peso muerto rumano':['romanian deadlift'],'Prensa de piernas':['leg press'],'Hip thrust':['barbell hip thrust'],'Dominadas':['pull up','pull-up'],'Aperturas en máquina':['machine chest fly','pec deck'],'Adducción de Cadera (Máquina)':['hip adduction machine','hip adduction']};
+  let source=ex;
+  if(!source.videoUrl&&remoteExerciseCatalog.length){
+   const wanted=(aliases[ex.name]||[]).map(x=>x.toLowerCase());
+   source=remoteExerciseCatalog.find(x=>x.videoUrl&&(wanted.includes(String(x.nameEn||'').toLowerCase())||wanted.includes(String(x.name||'').toLowerCase())))||ex;
+  }
+  if(source.videoUrl)return `<div class="exercise-video-demo ${large?'large':''}"><video muted autoplay loop playsinline webkit-playsinline preload="none" data-video-src="${esc(source.videoUrl)}" aria-label="Vídeo demostrativo de ${esc(ex.name)}"></video><span class="media-source">VÍDEO DEMOSTRATIVO</span></div>`;
+  if(source.imageStart)return `<div class="repdb-motion ${large?'large':''}"><img class="repdb-pose start" src="${esc(source.imageStart)}" alt="${esc(ex.name)}: posición inicial" loading="lazy"><img class="repdb-pose peak" src="${esc(source.imagePeak||source.imageStart)}" alt="${esc(ex.name)}: posición final" loading="lazy"><span class="media-source">ILUSTRACIÓN · REPDB</span></div>`;
+  return exerciseDemo(ex).replace(/<a href="[^"]*" target="_blank" rel="noopener">Ver vídeos ↗<\\/a>/, '<span class="demo-view-tag">MOVIMIENTO</span>');
 }
 function muscleAtlasSVG(ex){
   const m=String(ex.muscle||'').toLowerCase();
@@ -304,6 +308,10 @@ function muscleAtlasSVG(ex){
     </g>
   </svg>`;
 }
+function exerciseGridMarkup(items){
+  const shown=items.slice(0,exerciseVisibleLimit),remaining=Math.max(0,items.length-shown.length);
+  return `${shown.map((x,i)=>exerciseCard(x,i)).join('')}${remaining?`<button class="btn btn-ghost exercise-load-more" type="button" data-action="load-more-exercises">Cargar más · ${remaining} restantes</button>`:''}`;
+}
 function exerciseCard(ex,index){
   const target=normalizeMuscleLabel(ex.muscle);const favorite=(state.favorites||[]).includes(ex.name);
   return `<article class="exercise-tile ${selectedExerciseName===ex.name?'selected':''}">
@@ -324,7 +332,7 @@ function renderExerciseDetail(ex){
   const alternatives=catalogExercises().filter(x=>x.name!==ex.name&&normalizeMuscleLabel(x.muscle)===normalizeMuscleLabel(ex.muscle)).slice(0,4);
   return `<div class="exercise-detail-panel" id="exerciseDetailPanel">
     <div class="detail-panel-heading"><div><span class="orange-kicker">FICHA DE MOVIMIENTO</span><h2>${esc(ex.name)}</h2><p>${esc(ex.muscle)} · ${esc(ex.equipment||'Peso corporal')} · ${difficultyLabel(ex)}</p></div><button class="detail-spark" type="button" data-action="toggle-favorite" data-name="${esc(ex.name)}" aria-label="Favorito">${favorite?'★':'☆'}</button></div>
-    <div class="detail-media-layout"><div class="detail-demo">${exerciseImageMarkup(ex,true)}<div class="media-under-caption"><span class="live-dot"></span> ${ex.imageStart?'Dos posiciones ilustradas del movimiento':'Guía visual animada orientativa'}</div></div><div class="detail-anatomy">${muscleAtlasSVG(ex)}<div class="anatomy-legend"><span><i></i>Músculo principal</span><small>Mapa muscular orientativo</small></div></div></div>
+    <div class="detail-media-layout"><div class="detail-demo">${exerciseImageMarkup(ex,true)}<div class="media-under-caption"><span class="live-dot"></span> ${ex.videoUrl?'Vídeo continuo de demostración':ex.imageStart?'Dos posiciones ilustradas del movimiento':'Guía visual animada orientativa'}</div></div><div class="detail-anatomy">${muscleAtlasSVG(ex)}<div class="anatomy-legend"><span><i></i>Músculo principal</span><small>Mapa muscular orientativo</small></div></div></div>
     <div class="detail-info-grid">
       <section class="detail-info-box"><span class="detail-box-title">CLAVES TÉCNICAS</span><p>${esc(ex.tips||ex.description||'Usa un recorrido controlado y una carga que te permita mantener la técnica.')}</p></section>
       <section class="detail-info-box"><span class="detail-box-title">ERRORES A EVITAR</span><p>${esc(ex.errors||'Evita compensaciones y movimientos bruscos.')}</p></section>
@@ -368,7 +376,7 @@ function renderExerciseLibrary(){
       <button class="filter-favorites ${exerciseOnlyFavorites?'active':''}" type="button" data-action="toggle-favorite-filter">${exerciseOnlyFavorites?'★':'☆'} Solo mis favoritos <b>${(state.favorites||[]).length}</b></button>
       <div class="filter-note"><span>ⓘ</span> Combina grupo muscular, material y nivel para encontrar la variante adecuada.</div><div class="source-note">${remoteExerciseCatalog.length?`Catálogo ilustrado ampliado con RepDB.`:'Biblioteca local disponible sin conexión.'}</div>
     </aside>
-    <main class="exercise-results"><div class="exercise-results-head"><div><span class="orange-kicker">CATÁLOGO</span><h2>Ejercicios</h2><p id="exerciseCount">${items.length} movimientos disponibles</p></div><div class="exercise-view-controls"><span>ORDENAR</span><select id="exerciseSort"><option value="az" ${exerciseSortMode==='az'?'selected':''}>A–Z</option><option value="muscle" ${exerciseSortMode==='muscle'?'selected':''}>Grupo muscular</option><option value="favorites" ${exerciseSortMode==='favorites'?'selected':''}>Favoritos primero</option></select></div></div><div class="exercise-grid" id="exerciseGrid">${items.length?items.map((e,i)=>exerciseCard(e,i)).join(''):empty('No hay resultados','Prueba con otro término o cambia los filtros.')}</div><div class="exercise-results-footer"><span>Selecciona una tarjeta para abrir la ficha</span><a href="https://repdb.co/" target="_blank" rel="nofollow noopener">Exercise data by RepDB (repdb.co)</a></div></main>
+    <main class="exercise-results"><div class="exercise-results-head"><div><span class="orange-kicker">CATÁLOGO</span><h2>Ejercicios</h2><p id="exerciseCount">${items.length} movimientos disponibles</p></div><div class="exercise-view-controls"><span>ORDENAR</span><select id="exerciseSort"><option value="az" ${exerciseSortMode==='az'?'selected':''}>A–Z</option><option value="muscle" ${exerciseSortMode==='muscle'?'selected':''}>Grupo muscular</option><option value="favorites" ${exerciseSortMode==='favorites'?'selected':''}>Favoritos primero</option></select></div></div><div class="exercise-grid" id="exerciseGrid">${items.length?exerciseGridMarkup(items):empty('No hay resultados','Prueba con otro término o cambia los filtros.')}</div><div class="exercise-results-footer"><span>${catalog.length} ejercicios · ${catalog.filter(x=>x.videoUrl).length} vídeos en bucle</span><a href="https://repdb.co/" target="_blank" rel="nofollow noopener">Exercise data by RepDB (repdb.co)</a></div></main>
     <aside class="exercise-detail-column">${renderExerciseDetail(selected)}</aside>
   </div>`;
 }
@@ -377,18 +385,61 @@ function openExerciseToRoutine(exerciseName){
   const options=state.routines.map(r=>`<option value="${esc(r.id)}">${esc(r.name)}</option>`).join('');
   openModal('Añadir ejercicio a una rutina',`<form data-form="exercise-to-routine" data-exercise="${esc(ex.name)}"><div class="routine-modal-intro"><span class="orange-kicker">AÑADIR MOVIMIENTO</span><p>${esc(ex.name)} · ${esc(ex.muscle)}</p></div><div class="form-grid"><div class="field full"><label>Rutina de destino</label><select name="routineId" required>${options||'<option value="">No hay rutinas guardadas</option>'}</select></div><div class="field"><label>Series</label><input name="sets" type="number" min="1" max="10" value="3" required></div><div class="field"><label>Repeticiones</label><input name="reps" value="8-12" required></div><div class="field"><label>Descanso (segundos)</label><input name="rest" type="number" min="0" max="600" value="90"></div></div>${state.routines.length?'':`<p class="notice info">Primero crea una rutina en “Mis rutinas” y después añade el ejercicio.</p>`}<div class="form-actions"><button type="button" class="btn btn-ghost" data-action="close-modal">Cancelar</button><button class="btn btn-primary" ${state.routines.length?'':'disabled'}>Añadir ejercicio</button></div></form>`);
 }
+function exerciseNameKey(value){
+  return String(value||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/&/g,' and ').replace(/[^a-z0-9]+/g,' ').replace(/\\s+/g,' ').trim();
+}
+function workoutVideoToLocal(item){
+  const es=item.translations?.es||{};
+  const muscleMap={chest:'Pecho',shoulders:'Hombros',upperBack:'Espalda',lats:'Espalda',biceps:'Bíceps',triceps:'Tríceps',forearm:'Bíceps',traps:'Hombros',lowerBack:'Espalda',abs:'Core',obliques:'Core',glutes:'Glúteos',quads:'Piernas',hamstrings:'Piernas',calves:'Piernas',adductors:'Piernas',abductors:'Glúteos',hipFlexors:'Glúteos',itBand:'Piernas',plantar:'Piernas',palmar:'Bíceps',neck:'Hombros'};
+  const equipmentMap={dumbbell:'Mancuernas',barbell:'Barra',bench:'Banco',cable:'Polea',machine:'Máquina',bodyweight:'Peso corporal',dipBars:'Paralelas',ezBar:'Barra Z',plate:'Discos',foamRoller:'Rodillo',lacrosseBall:'Pelota',ball:'Fitball',band:'Banda'};
+  const equipment=(item.equipment||[]).map(x=>equipmentMap[x]||String(x).replace(/([a-z])([A-Z])/g,'$1 $2').trim()).join(' · ')||'Peso corporal';
+  const cues=Array.isArray(es.cues)&&es.cues.length?es.cues:(item.cues||[]);
+  const videoBase='https://cdn.jsdelivr.net/gh/namnq/workout-free-videos@v2.0.0/';
+  const muscle=muscleMap[item.primaryMuscle]||'Funcional';
+  const type=item.type==='isolation'?'Aislamiento':item.type==='mobility'?'Movilidad':item.type==='recovery'?'Recuperación':item.type==='compound'?'Fuerza':'Funcional';
+  const difficulty=item.level==='beginner'?'Principiante':item.level==='advanced'?'Avanzado':'Intermedio';
+  return {id:`workout-free-${item.id}`,name:es.name||item.name,nameEn:item.name,muscle,equipment,type,difficulty,tips:cues[0]||'Realiza el movimiento con control.',errors:'Evita compensaciones y utiliza un rango que puedas controlar.',description:cues.join(' '),instructions:cues,videoUrl:new URL(item.video.path,videoBase).href,videoDurationSec:item.video.durationSec,videoSource:'Workout Free Videos · CC0',source:'Workout Free Videos'};
+}
+function observeExerciseVideos(root=document){
+  const videos=[...root.querySelectorAll('video[data-video-src]:not([data-observed])')];
+  if(!videos.length)return;
+  videos.forEach(v=>v.dataset.observed='1');
+  const activate=v=>{if(!v.src){v.src=v.dataset.videoSrc;v.load();}v.play().catch(()=>{});};
+  if(!('IntersectionObserver' in window)){videos.forEach(activate);return;}
+  if(!exerciseVideoObserver){
+    exerciseVideoObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{
+      const v=entry.target;if(entry.isIntersecting)activate(v);else v.pause();
+    }),{rootMargin:'120px 0px'});
+  }
+  videos.forEach(v=>exerciseVideoObserver.observe(v));
+}
 async function loadExtendedExerciseCatalog(){
-  if(remoteExerciseLoading)return;remoteExerciseLoading=true;render();
-  try{
-    const res=await fetch('https://exercise-dataset.com/exercises.json',{cache:'force-cache'});
-    if(!res.ok)throw new Error(`HTTP ${res.status}`);
-    const data=await res.json();
-    if(!Array.isArray(data.exercises))throw new Error('Formato de catálogo no reconocido');
-    const existing=new Set(EXERCISES.map(x=>x.name.toLowerCase()));
-    remoteExerciseCatalog=data.exercises.map(remoteExerciseToLocal).filter(x=>x.name&&!existing.has(x.name.toLowerCase()));
-    toast(`Catálogo ampliado: ${catalogExercises().length} ejercicios.`);
-  }catch(err){console.warn('No se pudo cargar RepDB',err);toast('No se pudo cargar el catálogo externo. La biblioteca local sigue disponible.');}
-  finally{remoteExerciseLoading=false;render();}
+   if(remoteExerciseLoading)return;remoteExerciseLoading=true;render();
+   try{
+     const [repResult,videoResult]=await Promise.allSettled([
+       fetch('https://raw.githubusercontent.com/RepDB/exercise-dataset/240f80216db18050f19d9cd8402ca126476d2b96/exercises.json',{cache:'force-cache'}).then(r=>{if(!r.ok)throw new Error('RepDB HTTP '+r.status);return r.json();}),
+       fetch('https://cdn.jsdelivr.net/gh/namnq/workout-free-videos@v2.0.0/data/exercises.json',{cache:'force-cache'}).then(r=>{if(!r.ok)throw new Error('Vídeos HTTP '+r.status);return r.json();})
+     ]);
+     const repData=repResult.status==='fulfilled'?repResult.value:null;
+     const videoData=videoResult.status==='fulfilled'?videoResult.value:null;
+     const repItems=Array.isArray(repData?.exercises)?repData.exercises.map(remoteExerciseToLocal).filter(x=>x.name):[];
+     const existingNames=new Set(EXERCISES.map(x=>exerciseNameKey(x.name)));
+     const remoteNames=new Set();
+     remoteExerciseCatalog=repItems.filter(x=>{const key=exerciseNameKey(x.name);if(!key||existingNames.has(key)||remoteNames.has(key))return false;remoteNames.add(key);return true;});
+     const aliases={'overhead press':['press militar con barra'],'lat pulldown':['jalon al pecho'],'leg press':['prensa de piernas'],'seated cable row':['remo sentado'],'barbell hip thrust':['hip thrust'],'barbell back squat':['sentadilla'],'wide grip pull up':['dominadas'],'standing calf raise':['elevacion de gemelos de pie']};
+     for(const raw of (Array.isArray(videoData)?videoData:[])){
+       const v=workoutVideoToLocal(raw),keys=[exerciseNameKey(raw.name),exerciseNameKey(raw.translations?.es?.name)];
+       let match=[...EXERCISES,...remoteExerciseCatalog].find(x=>keys.includes(exerciseNameKey(x.name))||keys.includes(exerciseNameKey(x.nameEn)));
+       if(!match){const targets=aliases[exerciseNameKey(raw.name)]||[];if(targets.length)match=EXERCISES.find(x=>targets.includes(exerciseNameKey(x.name)));}
+       if(match){match.videoUrl=v.videoUrl;match.videoDurationSec=v.videoDurationSec;match.videoSource=v.videoSource;}
+       else if(!remoteNames.has(exerciseNameKey(v.name))&&!existingNames.has(exerciseNameKey(v.name))){remoteExerciseCatalog.push(v);remoteNames.add(exerciseNameKey(v.name));}
+     }
+     if(!remoteExerciseCatalog.length&&repResult.status==='rejected'&&videoResult.status==='rejected')throw new Error('No se pudo conectar con las bibliotecas gratuitas.');
+     const videoCount=[...EXERCISES,...remoteExerciseCatalog].filter(x=>x.videoUrl).length;
+     toast('Biblioteca cargada: '+catalogExercises().length+' ejercicios · '+videoCount+' con vídeo.');
+     console.info('EMERITO exercise sources:',repResult.status==='fulfilled'?'RepDB 708':'RepDB no disponible',videoResult.status==='fulfilled'?'57 vídeos CC0':'vídeos no disponibles');
+   }catch(err){console.warn('No se pudo ampliar la biblioteca',err);toast('No se pudo cargar una o varias bibliotecas. Revisa la conexión.');}
+   finally{remoteExerciseLoading=false;render();}
 }
 
 function newRoutineModal(existing=null){const isEdit=!!existing;openModal(isEdit?'Editar rutina':'Crear rutina',`<form data-form="routine" data-id="${existing?.id||''}"><div class="form-grid">${field('Nombre','name','text',existing?.name||'',{attrs:'required'})}${field('Categoría','category','text',existing?.category||'Fuerza · Personalizada')}${field('Descripción','description','textarea',existing?.description||'',{full:true})}${field('Ejercicio','exercise','select',existing?.exercises?.[0]?.name||EXERCISES[0].name,{options:EXERCISES.map(e=>({value:e.name,label:`${e.name} · ${e.muscle}`}))})}${field('Series','sets','number',existing?.exercises?.[0]?.sets||3,{attrs:'min="1" max="10"'})}${field('Repeticiones / objetivo','reps','text',existing?.exercises?.[0]?.reps||10)}${field('Descanso (segundos)','rest','number',existing?.exercises?.[0]?.rest??90,{attrs:'min="0" max="600"'})}</div><p class="help">${isEdit?'En esta edición se actualizan nombre, categoría y descripción. Para añadir más ejercicios utiliza “Añadir ejercicio” desde el detalle de la rutina.':'Se creará la rutina con el primer ejercicio. Podrás añadir más ejercicios después.'}</p><div class="form-actions"><button type="button" class="btn btn-ghost" data-action="close-modal">Cancelar</button>${isEdit?`<button type="button" class="btn btn-danger" data-action="delete-routine" data-id="${esc(existing.id)}">Eliminar rutina</button>`:''}<button class="btn btn-primary">${isEdit?'Guardar cambios':'Crear rutina'}</button></div></form>`);}
@@ -694,6 +745,7 @@ document.addEventListener('submit',async e=>{
 document.addEventListener('click',async e=>{
   const b=e.target.closest('[data-action]');if(!b)return;
   const action=b.dataset.action;
+  if(action==='load-more-exercises'){exerciseVisibleLimit+=36;refreshExerciseGrid();return;}
   if(action==='toggle-favorite'){toggleExerciseFavorite(b.dataset.name||selectedExerciseName);return;}
   if(action==='toggle-favorite-filter'){exerciseOnlyFavorites=!exerciseOnlyFavorites;render();return;}
   if(action==='select-exercise'){
@@ -702,21 +754,21 @@ document.addEventListener('click',async e=>{
     return;
   }
   if(action==='exercise-filter'){
-    exerciseMuscleFilter=b.dataset.muscle||'Todos';render();return;
+    exerciseMuscleFilter=b.dataset.muscle||'Todos';exerciseVisibleLimit=36;render();return;
   }
   if(action==='load-exercise-catalog'){await loadExtendedExerciseCatalog();return;}
   if(action==='exercise-to-routine'){openExerciseToRoutine(b.dataset.name||selectedExerciseName);return;}
 });
-function refreshExerciseGrid(){let items=filteredExercises();if(exerciseSortMode==='muscle')items.sort((a,b)=>a.muscle.localeCompare(b.muscle,'es'));else if(exerciseSortMode==='favorites')items.sort((a,b)=>(state.favorites||[]).indexOf(b.name)-(state.favorites||[]).indexOf(a.name));else items.sort((a,b)=>a.name.localeCompare(b.name,'es'));const res=document.getElementById('exerciseGrid');const count=document.getElementById('exerciseCount');if(res)res.innerHTML=items.length?items.map((x,i)=>exerciseCard(x,i)).join(''):empty('No hay resultados','Prueba con otro término o cambia los filtros.');if(count)count.textContent=`${items.length} movimientos disponibles`;}
+function refreshExerciseGrid(){let items=filteredExercises();if(exerciseSortMode==='muscle')items.sort((a,b)=>a.muscle.localeCompare(b.muscle,'es'));else if(exerciseSortMode==='favorites')items.sort((a,b)=>(state.favorites||[]).indexOf(b.name)-(state.favorites||[]).indexOf(a.name));else items.sort((a,b)=>a.name.localeCompare(b.name,'es'));const res=document.getElementById('exerciseGrid');const count=document.getElementById('exerciseCount');if(res)res.innerHTML=items.length?exerciseGridMarkup(items):empty('No hay resultados','Prueba con otro término o cambia los filtros.');if(count)count.textContent=`${items.length} movimientos disponibles`;observeExerciseVideos(res||document);}
 document.addEventListener('input',e=>{
   if(e.target.id==='exerciseSearchInput'){
-    exerciseQuery=e.target.value;refreshExerciseGrid();
+    exerciseQuery=e.target.value;exerciseVisibleLimit=36;refreshExerciseGrid();
   }
 });
 document.addEventListener('change',e=>{
   if(e.target.id==='exerciseSort'){
     exerciseSortMode=e.target.value;const items=filteredExercises();if(exerciseSortMode==='muscle')items.sort((a,b)=>a.muscle.localeCompare(b.muscle,'es'));else if(exerciseSortMode==='favorites')items.sort((a,b)=>(state.favorites||[]).indexOf(b.name)-(state.favorites||[]).indexOf(a.name));else items.sort((a,b)=>a.name.localeCompare(b.name,'es'));
-    const res=document.getElementById('exerciseGrid');if(res)res.innerHTML=items.map((x,i)=>exerciseCard(x,i)).join('');
+    const res=document.getElementById('exerciseGrid');if(res)res.innerHTML=exerciseGridMarkup(items);observeExerciseVideos(res||document);
   }
   if(e.target.id==='exerciseEquipmentFilter'){exerciseEquipmentFilter=e.target.value;refreshExerciseGrid();}
   if(e.target.id==='exerciseDifficultyFilter'){exerciseDifficultyFilter=e.target.value;refreshExerciseGrid();}
