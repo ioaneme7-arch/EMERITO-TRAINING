@@ -10,7 +10,11 @@ self.addEventListener('fetch', event => {
   const request = event.request;
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
-  if (url.hostname === 'exercise-dataset.com' && (url.pathname.endsWith('.json') || request.destination === 'image')) {
+  const isExerciseAsset =
+    (url.hostname === 'exercise-dataset.com' && (url.pathname.endsWith('.json') || request.destination === 'image')) ||
+    (url.hostname === 'raw.githubusercontent.com' && url.pathname.includes('/RepDB/exercise-dataset/') && url.pathname.endsWith('/exercises.json')) ||
+    (url.hostname === 'cdn.jsdelivr.net' && url.pathname.includes('/namnq/workout-free-videos@v2.0.0/'));
+  if (isExerciseAsset) {
     event.respondWith(caches.open(REPDB_CACHE).then(async cache => {
       const cached = await cache.match(request);
       if (cached) return cached;
