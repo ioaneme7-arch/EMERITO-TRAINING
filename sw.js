@@ -1,4 +1,4 @@
-const CACHE = 'emerito-training-v10';
+const CACHE = 'emerito-training-v11';
 const REPDB_CACHE = 'emerito-repdb-exercises-v1';
 const ASSETS = [
   './','./index.html','./styles.css','./app.js','./manifest.webmanifest','./icon.svg',
