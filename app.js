@@ -350,6 +350,7 @@ function filteredExercises(){
   });
 }
 function renderExerciseLibrary(){
+  if(!remoteExerciseCatalog.length&&!remoteExerciseLoading)queueMicrotask(()=>loadExtendedExerciseCatalog());
   const catalog=catalogExercises();
   if(!catalog.find(x=>x.name===selectedExerciseName))selectedExerciseName=catalog[0]?.name||'';
   const selected=catalog.find(x=>x.name===selectedExerciseName)||catalog[0];
