@@ -244,7 +244,7 @@ function normalizeMuscleLabel(value){
 function remoteExerciseToLocal(item){
   const name=item.name_es||item.name_en||'Ejercicio';
   const muscle=normalizeMuscleLabel(item.primary_muscles?.[0]||item.body_part);
-  const imageBase='https://raw.githubusercontent.com/RepDB/exercise-dataset/240f80216db18050f19d9cd8402ca126476d2b96/';
+  const imageBase='https://cdn.jsdelivr.net/gh/RepDB/exercise-dataset@main/';
   const start=item.images?.flat?.start||item.images?.flat?.main;
   const peak=item.images?.flat?.peak||start;
   const equipment=item.equipment?String(item.equipment).replaceAll('_',' '):'Peso corporal';
@@ -807,4 +807,11 @@ document.addEventListener('error',e=>{
  const img=e.target;if(!(img instanceof HTMLImageElement)||!img.classList.contains('repdb-pose')||img.dataset.retried)return;
  const path=img.src.match(/images\/flat\/[^?#]+\.webp(?:[?#].*)?$/)?.[0];
  if(!path)return;img.dataset.retried='1';img.src='https://raw.githubusercontent.com/RepDB/exercise-dataset/240f80216db18050f19d9cd8402ca126476d2b96/'+path.split('?')[0];
+},true);
+
+/* iOS image fallback: if jsDelivr fails, retry the pinned raw GitHub asset. */
+document.addEventListener('error',e=>{
+ const img=e.target;if(!(img instanceof HTMLImageElement)||!img.classList.contains('repdb-pose')||img.dataset.retriedRaw)return;
+ const path=img.src.match(/images\/flat\/[^?#]+\.webp(?:[?#].*)?$/)?.[0];if(!path)return;
+ img.dataset.retriedRaw='1';img.src='https://raw.githubusercontent.com/RepDB/exercise-dataset/240f80216db18050f19d9cd8402ca126476d2b96/'+path.split('?')[0];
 },true);
