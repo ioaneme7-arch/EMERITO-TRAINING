@@ -494,3 +494,12 @@ body.modal-open{overflow:hidden!important;overscroll-behavior:none}
 .exercise-video-demo.video-unavailable video{display:none}
 .exercise-video-demo.video-unavailable .video-play-fallback{display:block}
 @media(max-width:760px){.exercise-detail-panel .exercise-video-demo,.picker-hero .exercise-video-demo{min-height:190px;height:auto;aspect-ratio:16/9}.exercise-detail-panel .exercise-video-demo video,.picker-hero .exercise-video-demo video{min-height:190px;height:100%}.hevy-exercise-icon .exercise-video-demo{height:48px;min-height:48px;aspect-ratio:1}.hevy-exercise-icon .exercise-video-demo video{min-height:48px}}
+
+/* RepDB illustrations: both poses remain visible and crossfade on iPhone. */
+.repdb-motion{width:100%;height:auto;min-height:210px;aspect-ratio:16/9;background:#fff!important;position:relative;overflow:hidden;border-radius:14px}
+.repdb-motion .repdb-pose{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;opacity:1;backface-visibility:hidden}
+.repdb-motion .repdb-pose.start{animation:repdb-start-pose 2.4s steps(1,end) infinite}
+.repdb-motion .repdb-pose.peak{animation:repdb-peak-pose 2.4s steps(1,end) infinite}
+@keyframes repdb-start-pose{0%,44%{opacity:1}45%,94%{opacity:0}95%,100%{opacity:1}}
+@keyframes repdb-peak-pose{0%,44%{opacity:0}45%,94%{opacity:1}95%,100%{opacity:0}}
+@media(max-width:760px){.exercise-detail-panel .repdb-motion,.picker-hero .repdb-motion{min-height:190px;height:auto;aspect-ratio:16/9}.hevy-exercise-icon .repdb-motion{min-height:48px;height:48px;aspect-ratio:1}}
