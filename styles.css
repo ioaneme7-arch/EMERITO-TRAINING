@@ -398,3 +398,65 @@ body.modal-open{overflow:hidden!important;overscroll-behavior:none}
 @keyframes repdb-pose-cycle{0%,48%{opacity:0}50%,98%{opacity:1}100%{opacity:0}}
 .media-source{position:absolute;bottom:6px;right:8px;font-size:8px;letter-spacing:.8px;color:#444;background:#ffffffc9;padding:3px 5px;border-radius:4px}
 @media(max-width:700px){.modal-backdrop{padding:calc(env(safe-area-inset-top) + 6px) 8px calc(env(safe-area-inset-bottom) + 12px)!important}.modal:has(.routine-detail-list){max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 12px)!important}.modal:has(.routine-detail-list) .form-actions{gap:7px}.modal:has(.routine-detail-list) .form-actions .btn{font-size:12px;padding:11px 8px}}
+
+
+/* iPhone refinement: modal actions must remain above Safari's bottom safe area. */
+@media(max-width:760px){
+  body.modal-open{position:fixed!important;inset:0!important;width:100%!important;overflow:hidden!important}
+  body.modal-open .mobile-bottom-nav{display:none!important}
+  #modalRoot{position:fixed!important;inset:0!important;z-index:10000!important;isolation:isolate}
+  .modal-backdrop{position:fixed!important;inset:0!important;z-index:10000!important;display:flex!important;align-items:stretch!important;justify-content:center!important;overflow:hidden!important;padding:calc(env(safe-area-inset-top) + 8px) 8px calc(env(safe-area-inset-bottom) + 8px)!important;background:rgba(0,0,0,.84)!important}
+  .modal{display:flex!important;flex-direction:column!important;width:100%!important;max-width:760px!important;max-height:100%!important;height:auto!important;min-height:0!important;margin:0 auto!important;overflow:hidden!important;padding:16px 14px calc(10px + env(safe-area-inset-bottom))!important;border-radius:22px!important}
+  .modal-head{flex:0 0 auto!important}
+  .modal:has(.routine-detail-list){height:100%!important}
+  .modal:has(.routine-detail-list) .routine-detail-head{flex:0 0 auto!important}
+  .modal:has(.routine-detail-list) .routine-detail-list{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important;padding:8px 0 16px!important}
+  .modal:has(.routine-detail-list) .form-actions{position:relative!important;bottom:auto!important;flex:0 0 auto!important;margin:0 -14px!important;padding:12px 14px calc(10px + env(safe-area-inset-bottom))!important;background:#191b20!important;border-top:1px solid #343943!important;box-shadow:0 -10px 24px #0005!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+  .modal:has(.routine-detail-list) .form-actions .btn{width:100%!important;min-width:0!important;min-height:46px!important;font-size:13px!important}
+  .modal:has(.routine-picker){overflow-y:auto!important;-webkit-overflow-scrolling:touch!important}
+  .modal:has(.routine-picker) .picker-layout{display:flex!important;flex-direction:column!important}
+  .modal:has(.routine-picker) .picker-exercise-list{display:flex!important;flex-direction:column!important;max-height:24dvh!important;overflow-y:auto!important;flex:0 0 auto!important}
+  .modal:has(.routine-picker) .picker-detail{flex:0 0 auto!important}
+  .modal:has(.routine-picker) .picker-add-button{position:sticky!important;bottom:0!important;z-index:6!important;min-height:48px!important;margin:12px 0 0!important;box-shadow:0 -8px 20px #111!important}
+  .modal .form-actions{flex:0 0 auto!important}
+  .modal input,.modal select,.modal textarea{font-size:16px!important}
+}
+
+/* Mobile exercise browser follows the compact, image-led list pattern from the reference. */
+@media(max-width:760px){
+  .exercise-library-banner{display:none!important}
+  .exercise-browser{gap:9px!important}
+  .exercise-filters{padding:10px!important;background:#111318!important;border:1px solid #272d35!important}
+  .exercise-search{margin-bottom:9px!important}
+  .filter-section-title{font-size:9px!important;letter-spacing:1.2px!important}
+  .filter-category-list{gap:7px!important}
+  .filter-category{font-size:11px!important;padding:9px 13px!important}
+  .exercise-results{padding:12px 10px!important;background:#0d0f12!important;border:1px solid #272d35!important}
+  .exercise-results-head{margin-bottom:9px!important}
+  .exercise-results-head h2{font-size:19px!important}
+  .exercise-results-head p{font-size:10px!important}
+  .exercise-grid{display:flex!important;flex-direction:column!important;gap:0!important}
+  .exercise-tile{display:flex!important;align-items:center!important;min-height:76px!important;border:0!important;border-bottom:1px solid #282c32!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+  .exercise-tile.selected{background:#17191e!important;box-shadow:inset 3px 0 #ff850e!important}
+  .exercise-tile-main{display:flex!important;align-items:center!important;gap:12px!important;min-width:0!important;flex:1!important}
+  .exercise-tile-media{width:62px!important;height:62px!important;flex:0 0 62px!important;padding:2px!important;border:0!important;border-radius:9px!important;background:#fff!important;overflow:hidden!important}
+  .exercise-tile-media .repdb-motion,.exercise-tile-media .exercise-demo{width:100%!important;height:100%!important;min-height:0!important;border-radius:7px!important;background:#fff!important}
+  .exercise-tile-media .repdb-pose{object-fit:contain!important}
+  .exercise-tile-media .demo-art{height:100%!important;min-height:0!important;object-fit:contain!important}
+  .exercise-tile-media .demo-topline,.exercise-tile-media .demo-footer,.exercise-tile-media .media-source{display:none!important}
+  .exercise-tile-media .tile-number,.exercise-tile-media .tile-muscle-dot{display:none!important}
+  .exercise-tile-copy{display:flex!important;flex:1!important;min-width:0!important;min-height:0!important;flex-direction:column!important;gap:4px!important;padding:8px 0!important}
+  .exercise-tile-kicker{font-size:9px!important;letter-spacing:.5px!important}
+  .exercise-tile-copy strong{font-size:13px!important;line-height:1.3!important;padding:0!important}
+  .exercise-tile-copy small{font-size:10px!important}
+  .exercise-favorite{position:static!important;flex:0 0 34px!important;width:34px!important;height:40px!important;background:transparent!important}
+  .exercise-detail-panel{padding:13px!important;border-radius:15px!important}
+  .detail-media-layout{grid-template-columns:1fr!important}
+  .detail-demo{min-height:220px!important}
+  .detail-demo .repdb-motion{height:220px!important}
+  .detail-anatomy{max-width:360px!important;margin:0 auto!important}
+  .detail-info-grid{grid-template-columns:1fr!important}
+  .detail-info-box p{font-size:12px!important}
+  .detail-actions{position:sticky!important;bottom:calc(72px + env(safe-area-inset-bottom))!important;z-index:8!important;padding:9px 0!important;background:#111318f2!important}
+  .detail-actions .btn{width:100%!important;min-height:48px!important;font-size:13px!important}
+}
