@@ -386,7 +386,7 @@ function openExerciseToRoutine(exerciseName){
   openModal('Añadir ejercicio a una rutina',`<form data-form="exercise-to-routine" data-exercise="${esc(ex.name)}"><div class="routine-modal-intro"><span class="orange-kicker">AÑADIR MOVIMIENTO</span><p>${esc(ex.name)} · ${esc(ex.muscle)}</p></div><div class="form-grid"><div class="field full"><label>Rutina de destino</label><select name="routineId" required>${options||'<option value="">No hay rutinas guardadas</option>'}</select></div><div class="field"><label>Series</label><input name="sets" type="number" min="1" max="10" value="3" required></div><div class="field"><label>Repeticiones</label><input name="reps" value="8-12" required></div><div class="field"><label>Descanso (segundos)</label><input name="rest" type="number" min="0" max="600" value="90"></div></div>${state.routines.length?'':`<p class="notice info">Primero crea una rutina en “Mis rutinas” y después añade el ejercicio.</p>`}<div class="form-actions"><button type="button" class="btn btn-ghost" data-action="close-modal">Cancelar</button><button class="btn btn-primary" ${state.routines.length?'':'disabled'}>Añadir ejercicio</button></div></form>`);
 }
 function exerciseNameKey(value){
-  return String(value||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/&/g,' and ').replace(/[^a-z0-9]+/g,' ').replace(/\\s+/g,' ').trim();
+  return String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/&/g,' and ').replace(/[^a-z0-9]+/g,' ').replace(/\s+/g,' ').trim();
 }
 function workoutVideoToLocal(item){
   const es=item.translations?.es||{};
