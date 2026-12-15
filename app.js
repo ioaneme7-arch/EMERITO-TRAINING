@@ -719,7 +719,7 @@ function coachPanel(){
 }
 
 /* Dashboard: athletic editorial style, practical first actions. */
-function renderHome(){
+function renderHomeLegacy(){
   const latest=getLatestWeight(),week=sessionsThisWeek(),target=number(state.profile.daysPerWeek,4),pct=Math.min(100,Math.round(week/target*100));
   const rec=latestReadiness();const next=state.routines[week%Math.max(1,state.routines.length)]||state.routines[0];
   const recent=[...state.workouts].sort((a,b)=>String(b.startedAt).localeCompare(String(a.startedAt))).slice(0,3);
