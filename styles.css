@@ -530,3 +530,5 @@ body.modal-open{overflow:hidden!important;overscroll-behavior:none}
 .video-result span{min-width:0;display:grid;gap:3px}.video-result strong{font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.video-result small{font-size:9px;color:#9aa4ae}
 .video-result b{margin-left:auto;color:#c8f169}
 @media(max-width:700px){.food-quick-add{padding:11px}.exercise-video-demo video{max-height:300px}.exercise-video-box{padding:11px}.video-result img{width:66px}}
+
+.nutrition-progress-list{display:grid;gap:12px;margin-top:13px}.nutrition-progress-title{font:800 12px Manrope;color:#f1f4e8}.nutrition-progress-row{display:grid;gap:6px}.nutrition-progress-row>div:first-child{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:10px;color:#aab4a1}.nutrition-progress-row b{color:#e7efd5;font-size:10px;font-variant-numeric:tabular-nums}.nutrition-progress-row .progress-track{height:6px;background:#30382c}.nutrition-progress-row .progress-fill{background:linear-gradient(90deg,#9ebd43,#d8f58b)}
