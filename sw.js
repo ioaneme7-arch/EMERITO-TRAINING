@@ -1,8 +1,8 @@
-const CACHE = 'emerito-training-v16';
+const CACHE = 'emerito-training-v17';
 const REPDB_CACHE = 'emerito-repdb-exercises-v1';
 const ASSETS = [
   './','./index.html','./styles.css','./app.js','./manifest.webmanifest','./icon.svg',
-  './icon-192.png','./icon-512.png','./apple-touch-icon.png','./cloud.js','./integrations.js'
+  './icon-192.png','./icon-512.png','./apple-touch-icon.png','./cloud.js','./integrations.js','./nutrition-utils.js'
 ];
 self.addEventListener('install', event => event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS)).then(() => self.skipWaiting())));
 self.addEventListener('activate', event => event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => ![CACHE,REPDB_CACHE].includes(k)).map(k => caches.delete(k)))).then(() => self.clients.claim())));
