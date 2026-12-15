@@ -30,3 +30,20 @@ test('food catalogue has unique ids and complete macro data',()=>{
  assert.ok(nutrition.foods.length>=15);
  for(const f of nutrition.foods)for(const k of ['kcal','protein','carbs','fats'])assert.ok(Number.isFinite(f[k])&&f[k]>=0);
 });
+
+const fs=require('node:fs');
+const path=require('node:path');
+test('exercise video player keeps iOS inline and manual playback fallbacks',()=>{
+ const app=fs.readFileSync(path.join(__dirname,'..','app.js'),'utf8');
+ assert.match(app,/playsinline/);
+ assert.match(app,/webkit-playsinline/);
+ assert.match(app,/controls preload="none"/);
+ assert.match(app,/data-action="play-exercise-video"/);
+ assert.match(app,/video-unavailable/);
+});
+test('nutrition helpers load before the application and are cached by the PWA',()=>{
+ const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
+ const sw=fs.readFileSync(path.join(__dirname,'..','sw.js'),'utf8');
+ assert.ok(html.indexOf('nutrition-utils.js')<html.indexOf('app.js'));
+ assert.match(sw,/nutrition-utils\.js/);
+});
