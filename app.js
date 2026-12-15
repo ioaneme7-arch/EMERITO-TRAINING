@@ -158,7 +158,7 @@ function renderHome(){
     calories:t.calories+number(x.calories),
     protein:t.protein+number(x.protein),
     carbs:t.carbs+number(x.carbs),
-    fat:t.fat+number(x.fat)
+    fat:t.fat+number(x.fats)
   }),{calories:0,protein:0,carbs:0,fat:0});
   const now=new Date();
   const monday=new Date(now);
