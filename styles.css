@@ -742,3 +742,17 @@ body{background:radial-gradient(ellipse at 82% 0%,#ed1b3510,transparent 34%),#08
  .elite-metrics>div{padding:2px 6px}
  .elite-metrics strong{font-size:16px}
 }
+
+
+/* Classical marble statue hero artwork — selected concept C */
+.elite-statue-art{background:radial-gradient(ellipse at 63% 62%,#ed1b3522,transparent 58%)}
+.elite-statue-art .elite-athlete-glow{width:180px;height:180px;border-color:#ed1b3544;box-shadow:0 0 48px #ed1b3522,inset 0 0 35px #ed1b3518}
+.elite-statue-art svg{width:218px;height:245px;max-width:112%;filter:drop-shadow(0 13px 22px #000d)}
+@media(max-width:760px){
+ .elite-statue-art svg{width:170px;height:190px}
+ .elite-statue-art .elite-athlete-glow{width:145px;height:145px}
+}
+@media(max-width:380px){
+ .elite-statue-art svg{width:148px;height:174px}
+ .elite-statue-art .elite-athlete-glow{width:126px;height:126px}
+}
