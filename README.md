@@ -1,6 +1,6 @@
 # EMERITO TRAINING V1.0 — vídeo, nutrición y experiencia móvil
 
-Aplicación web progresiva de entrenamiento para escritorio y iPhone. Mantiene el almacenamiento local y añade tres integraciones reales: entrenador generativo con OpenAI, demostraciones de ejercicios desde YouTube y cuentas/sincronización entre dispositivos con Supabase.
+Aplicación web progresiva de entrenamiento para escritorio y iPhone. Mantiene el almacenamiento local e integra un entrenador generativo con Gemini, demostraciones de ejercicios MP4 y búsquedas opcionales de YouTube, además de cuentas y sincronización entre dispositivos con Supabase.
 
 ## Ejecutar en Windows
 
