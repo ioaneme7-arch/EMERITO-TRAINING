@@ -508,3 +508,25 @@ body.modal-open{overflow:hidden!important;overscroll-behavior:none}
 .repdb-motion .repdb-pose.start{animation:repdb-start-pose 2.4s steps(1,end) infinite!important;opacity:1}
 .repdb-motion .repdb-pose.peak{animation:repdb-peak-pose 2.4s steps(1,end) infinite!important;opacity:1}
 .repdb-motion img{max-width:100%;max-height:100%;object-fit:contain!important;visibility:visible!important}
+
+
+/* EMERITO TRAINING V1.0 — focused nutrition and video usability refinements */
+.food-quick-add{padding:14px;border:1px solid rgba(200,241,105,.22);border-radius:16px;background:linear-gradient(145deg,rgba(200,241,105,.07),rgba(255,255,255,.015));margin-bottom:4px}
+.food-quick-add .eyebrow{color:#c8f169;margin-bottom:10px}
+.food-quick-add .form-grid{margin-top:8px}
+.exercise-video-demo video{background:#fff;object-fit:contain;max-height:420px}
+.exercise-video-demo video::-webkit-media-controls-panel{background:rgba(12,14,17,.88)}
+.exercise-video-demo.video-tap-to-play .video-play-fallback,.exercise-video-demo.video-unavailable .video-play-fallback{display:block}
+.exercise-video-demo.video-unavailable{min-height:180px;background:linear-gradient(145deg,#191d23,#101317);display:grid;place-items:center}
+.exercise-video-demo.video-unavailable .media-source{display:none}
+.exercise-video-demo.video-unavailable::after{content:"Vídeo no disponible · busca otra demostración";position:absolute;bottom:12px;left:12px;right:12px;text-align:center;color:#aab3bc;font-size:11px}
+.exercise-video-box{margin-top:18px;padding:15px;border:1px solid rgba(200,241,105,.22);border-radius:16px;background:rgba(200,241,105,.035)}
+.exercise-video-box>strong{display:block;font-size:13px}.exercise-video-box>p{margin:7px 0 12px;color:#a2abb4;font-size:11px;line-height:1.5}
+.video-player-wrap{position:relative;width:100%;aspect-ratio:16/9;background:#08090b;border-radius:12px;overflow:hidden}
+.video-player-wrap iframe{width:100%;height:100%;border:0}
+.video-result-list{display:grid;gap:8px;margin-top:12px}
+.video-result{display:flex;align-items:center;gap:10px;padding:8px;border:1px solid #303741;border-radius:10px;color:inherit;text-decoration:none}
+.video-result img{width:76px;aspect-ratio:16/9;object-fit:cover;border-radius:7px}
+.video-result span{min-width:0;display:grid;gap:3px}.video-result strong{font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.video-result small{font-size:9px;color:#9aa4ae}
+.video-result b{margin-left:auto;color:#c8f169}
+@media(max-width:700px){.food-quick-add{padding:11px}.exercise-video-demo video{max-height:300px}.exercise-video-box{padding:11px}.video-result img{width:66px}}
