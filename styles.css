@@ -756,3 +756,11 @@ body{background:radial-gradient(ellipse at 82% 0%,#ed1b3510,transparent 34%),#08
  .elite-statue-art svg{width:148px;height:174px}
  .elite-statue-art .elite-athlete-glow{width:126px;height:126px}
 }
+
+
+/* Use the generated photographic marble statue asset instead of the placeholder SVG */
+.elite-statue-art{overflow:hidden;background:radial-gradient(ellipse at 68% 58%,#ed1b3526,transparent 68%)}
+.elite-statue-art img{position:relative;z-index:1;display:block;width:220px;height:245px;max-width:112%;object-fit:cover;object-position:center;mix-blend-mode:screen;filter:contrast(1.06) drop-shadow(0 10px 22px #000b);-webkit-mask-image:radial-gradient(ellipse at 52% 50%,#000 58%,transparent 100%);mask-image:radial-gradient(ellipse at 52% 50%,#000 58%,transparent 100%)}
+.elite-statue-art .elite-athlete-glow{z-index:0}
+@media(max-width:760px){.elite-statue-art img{width:170px;height:190px}}
+@media(max-width:380px){.elite-statue-art img{width:148px;height:174px}}
