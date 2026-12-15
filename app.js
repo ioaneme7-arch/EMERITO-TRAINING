@@ -147,20 +147,67 @@ function render(){
   if(currentPage==='entrenar' && state.activeSession){sessionClock=setInterval(()=>{const el=$('#sessionElapsed');if(el){const seconds=Math.max(0,Math.floor((Date.now()-state.activeSession.startedAtMs)/1000));el.textContent=fmtDuration(seconds);}},1000);}
 }
 function renderHome(){
-  const latest=getLatestWeight(),week=sessionsThisWeek(),target=number(state.profile.daysPerWeek,4),pct=Math.min(100,Math.round(week/target*100));
-  const logs=[...state.weightLogs].sort((a,b)=>a.date.localeCompare(b.date)).slice(-8);
-  const next=state.routines[0];const recent=[...state.workouts].sort((a,b)=>b.startedAt.localeCompare(a.startedAt)).slice(0,4);
-  const recovery=state.recoveryLogs.at(-1);const readiness=recovery?`Sueño ${recovery.sleep} h · fatiga ${recovery.fatigue}/10`:'Aún no hay registro de recuperación';
-  return `${pageHeading('TU ESPACIO DE RENDIMIENTO',`Hola, ${esc(state.profile.name||'Emerito')}`,`Tu objetivo: ${esc(state.profile.goal)}<br>Hoy es ${new Date().toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'})}.` ,`<button class="btn btn-primary" data-action="start-choose">＋ Iniciar entrenamiento</button>`)}
-  <div class="grid stats-grid">${stat('Peso actual',`${round(latest,1)} kg`,state.weightLogs.length?`Último registro · ${fmtDate([...state.weightLogs].sort((a,b)=>a.date.localeCompare(b.date)).at(-1).date)}`:'Peso de referencia del perfil','↘')}${stat('Sesiones esta semana',`${week}/${target}`,`${pct}% del objetivo semanal`,'◉',week>=target)}${stat('Calorías registradas hoy',`${state.nutrition.entries.filter(x=>x.date===todayISO()).reduce((a,x)=>a+number(x.calories),0)} kcal`,'Suma de alimentos anotados hoy','◒')}${stat('Recuperación',recovery?`${recovery.sleep} h`:'—',recovery?`Fatiga ${recovery.fatigue}/10 · ${recovery.quality}/5`:'Registra cómo te encuentras','◌') }</div>
-  <div class="grid dashboard-grid">
-    <section class="card">${cardHeader('Evolución del peso','Tus mediciones registradas',`<button class="btn btn-small btn-ghost" data-page="progreso">Ver progreso ↗</button>`)}${chartSVG(logs,{key:'weight',unit:' kg'})}<div class="divider"></div><div class="list-row"><div class="list-main"><span class="list-icon">◎</span><div><strong>Objetivo semanal</strong><small>${week} de ${target} sesiones registradas</small></div></div><strong>${pct}%</strong></div><div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div></section>
-    <section class="card">${cardHeader('Accesos rápidos','Registra lo importante sin perder tiempo')}<div class="quick-actions"><button class="quick-action" data-page="progreso"><span class="qa-icon">↘</span><span><strong>Registrar peso</strong><small>Control corporal</small></span></button><button class="quick-action" data-page="recuperacion"><span class="qa-icon">◌</span><span><strong>Recuperación</strong><small>Sueño y fatiga</small></span></button><button class="quick-action" data-page="nutricion"><span class="qa-icon">◒</span><span><strong>Comida</strong><small>Macros e hidratación</small></span></button><button class="quick-action" data-page="bombero"><span class="qa-icon">⌁</span><span><strong>Pruebas físicas</strong><small>Marcas y objetivos</small></span></button></div><div class="divider"></div>${cardHeader('Siguiente paso','Una recomendación para hoy')}<div class="next-workout"><div class="workout-day">${week+1}</div><div><strong>${esc(next?.name||'Crea tu primera rutina')}</strong><small>${esc(state.profile.workSchedule)}</small></div></div></section>
-    <section class="card">${cardHeader('Últimas sesiones','Tu actividad reciente',`<button class="btn btn-small btn-ghost" data-page="entrenar">Ver todas</button>`)}${recent.length?`<div class="list">${recent.map(w=>{const st=calculateWorkoutStats(w);return `<div class="list-row"><div class="list-main"><span class="list-icon">◉</span><div><strong>${esc(w.name)}</strong><small>${fmtDate(w.date)} · ${w.duration?fmtDuration(w.duration):'Duración no registrada'}</small></div></div><div class="list-value">${st.sets} series</div></div>`}).join('')}</div>`:empty('Todavía no hay sesiones guardadas','Empieza una sesión y registra las series para crear tu historial.')} </section>
-    <section class="card">${cardHeader('Tu enfoque','Objetivo y disponibilidad')}<div class="list"><div class="list-row"><div class="list-main"><span class="list-icon">◎</span><div><strong>Objetivo principal</strong><small>${esc(state.profile.goal)}</small></div></div></div><div class="list-row"><div class="list-main"><span class="list-icon">◷</span><div><strong>Horario disponible</strong><small>${esc(state.profile.workSchedule)}</small></div></div></div><div class="list-row"><div class="list-main"><span class="list-icon">↗</span><div><strong>Último estado de recuperación</strong><small>${esc(readiness)}</small></div></div></div></div><div class="divider"></div><button class="btn btn-ghost" data-page="asistente">Consultar recomendaciones →</button></section>
-  </div>`;
+  const latest=getLatestWeight();
+  const week=sessionsThisWeek();
+  const target=Math.max(1,number(state.profile.daysPerWeek,4));
+  const pct=Math.min(100,Math.round(week/target*100));
+  const next=state.routines[0];
+  const recent=[...state.workouts].sort((a,b)=>b.startedAt.localeCompare(a.startedAt)).slice(0,3);
+  const meals=state.nutrition.entries.filter(x=>x.date===todayISO());
+  const nutrition=meals.reduce((t,x)=>({
+    calories:t.calories+number(x.calories),
+    protein:t.protein+number(x.protein),
+    carbs:t.carbs+number(x.carbs),
+    fat:t.fat+number(x.fat)
+  }),{calories:0,protein:0,carbs:0,fat:0});
+  const now=new Date();
+  const monday=new Date(now);
+  monday.setDate(now.getDate()-((now.getDay()+6)%7));
+  const days=Array.from({length:7},(_,i)=>{
+    const d=new Date(monday);
+    d.setDate(monday.getDate()+i);
+    const isToday=d.toDateString()===now.toDateString();
+    return '<div class="elite-day'+(isToday?' is-today':'')+'"><small>'+d.toLocaleDateString('es-ES',{weekday:'short'}).replace('.','')+'</small><strong>'+d.getDate()+'</strong>'+(isToday?'<i></i>':'')+'</div>';
+  }).join('');
+  const workoutTitle=next?esc(next.name):'Crea tu primera rutina';
+  const workoutMeta=next?(next.exercises?.length||0)+' ejercicios · rutina personal':'Organiza tus ejercicios y empieza a entrenar';
+  const recentMarkup=recent.length?recent.map(w=>{
+    const stats=calculateWorkoutStats(w);
+    return '<div class="elite-recent-row"><span class="elite-recent-icon">↗</span><div class="elite-recent-copy"><strong>'+esc(w.name)+'</strong><small>'+fmtDate(w.date)+' · '+(w.duration?fmtDuration(w.duration):'Duración no registrada')+'</small></div><b>'+stats.sets+' series</b></div>';
+  }).join(''):'<div class="elite-empty">Cuando completes una sesión, aparecerá aquí tu actividad reciente.</div>';
+  const safeName=esc(state.profile.name||'Emerito');
+  const safeGoal=esc(state.profile.goal||'Mejorar mi rendimiento');
+  return '<div class="elite-home">'+
+    '<header class="elite-header">'+
+      '<div class="elite-wordmark"><strong>EMERITO</strong><span>TRAINING</span></div>'+
+      '<div class="elite-header-right"><span class="elite-live"><i></i> PERFORMANCE SYSTEM</span><span class="elite-profile-mark">'+safeName.slice(0,1).toUpperCase()+'</span></div>'+
+    '</header>'+
+    '<section class="elite-welcome">'+
+      '<div class="elite-welcome-copy"><span class="elite-kicker">TU ESPACIO DE RENDIMIENTO</span><h1>Hola, <em>'+safeName+'</em></h1><p>Objetivo: '+safeGoal+'. Cada sesión cuenta.</p><button class="btn btn-primary elite-start-button" data-action="start-choose">＋ Iniciar entrenamiento</button></div>'+
+      '<div class="elite-athlete-art" aria-hidden="true"><div class="elite-athlete-glow"></div><svg viewBox="0 0 230 260" role="presentation"><defs><linearGradient id="eliteBody" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#f2f2f2"/><stop offset=".48" stop-color="#777b82"/><stop offset="1" stop-color="#202329"/></linearGradient></defs><path fill="url(#eliteBody)" d="M111 17c-25 0-40 20-40 48 0 20 7 31 16 39l-2 17c-21 8-44 17-56 34-13 18-17 49-18 105h207c-1-56-6-88-20-106-13-16-35-25-57-33l-4-17c11-10 18-23 18-43 0-26-16-44-44-44z"/><path fill="#343840" d="M70 78c-9-24-3-50 13-65 17-16 45-18 64-2 13 11 19 29 17 49-5-14-13-23-23-27-15 17-37 25-66 26z"/><path fill="#15171b" d="M83 117c12 13 51 14 65 0l17 15c-10 27-22 44-48 45-28 1-42-17-52-43z"/><path stroke="#e92540" stroke-width="2" fill="none" opacity=".8" d="M30 210c35-21 61-28 85-28s50 7 86 28"/></svg><span class="elite-athlete-caption">DISCIPLINA · CONSTANCIA · PROGRESO</span></div>'+
+    '</section>'+
+    '<section class="elite-week-strip" aria-label="Semana actual"><div class="elite-section-label"><span>ESTA SEMANA</span><b>'+now.toLocaleDateString('es-ES',{month:'long',year:'numeric'})+'</b></div><div class="elite-days">'+days+'</div></section>'+
+    '<section class="elite-coach-card">'+
+      '<div class="elite-coach-art" aria-hidden="true"><svg viewBox="0 0 150 150" role="presentation"><defs><linearGradient id="eliteMetal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fafafa"/><stop offset=".35" stop-color="#777b83"/><stop offset="1" stop-color="#111318"/></linearGradient><linearGradient id="eliteVisor" x1="0" x2="1"><stop offset="0" stop-color="#ff7885"/><stop offset=".5" stop-color="#ed1b35"/><stop offset="1" stop-color="#740d20"/></linearGradient></defs><path fill="url(#eliteMetal)" d="M76 12c-31 0-52 20-52 54v23l15 33 32 17 41-15 17-34V66c0-34-21-54-53-54z"/><path fill="#17191e" d="M36 58c8-25 23-37 43-37 23 0 39 15 43 39l-13 42-29 20-33-19z"/><path fill="url(#eliteVisor)" d="M30 65c24-13 65-14 92 0l-7 21c-23-7-55-7-79 1z"/><path fill="#0c0d10" d="M49 105l27 10 29-10 12 23-40 17-41-17z"/><path fill="none" stroke="#ff5268" stroke-width="3" d="M43 69l-10 9m74-9 10 9M76 14V3"/></svg></div>'+
+      '<div class="elite-coach-content"><div class="elite-coach-top"><span class="elite-kicker">TU ASISTENTE PERSONAL</span><span class="elite-ai-pill">✦ IA</span></div><h2>Coach IA</h2><p>Planifica, ajusta y optimiza tu entrenamiento y nutrición con recomendaciones basadas en tu progreso.</p><button class="elite-coach-cta" data-page="asistente">Hablar con Coach <span>→</span></button></div>'+
+      '<div class="elite-coach-lines" aria-hidden="true"></div>'+
+    '</section>'+
+    '<section class="elite-workout-card"><div class="elite-workout-copy"><span class="elite-kicker">SIGUIENTE SESIÓN</span><h2>'+workoutTitle+'</h2><p>'+workoutMeta+'</p><div class="elite-workout-meta"><span>◷ '+(next?'Rutina preparada':'Por configurar')+'</span><span>◉ '+week+'/'+target+' sesiones esta semana</span></div></div><button class="elite-workout-play" data-action="start-choose" aria-label="Iniciar entrenamiento">▶</button></section>'+
+    '<section class="elite-shortcuts"><div class="elite-section-label"><span>ACCESO RÁPIDO</span><span>EXPLORA TU ESPACIO</span></div><div class="elite-shortcut-grid">'+
+      '<button class="elite-shortcut" data-page="rutinas"><span>♧</span><strong>Rutinas</strong></button>'+
+      '<button class="elite-shortcut" data-page="ejercicios"><span>▤</span><strong>Ejercicios</strong></button>'+
+      '<button class="elite-shortcut" data-page="nutricion"><span>◉</span><strong>Nutrición</strong></button>'+
+      '<button class="elite-shortcut" data-page="progreso"><span>↗</span><strong>Progreso</strong></button>'+
+    '</div></section>'+
+    '<section class="elite-progress-card"><div class="elite-section-label"><span>TU PROGRESO</span><button data-page="progreso">Ver todo →</button></div><div class="elite-metrics">'+
+      '<div><small>Peso actual</small><strong>'+round(latest,1)+' <i>kg</i></strong><span>'+ (state.weightLogs.length?'Último registro':'Peso de referencia') +'</span></div>'+
+      '<div><small>Sesiones semanales</small><strong>'+week+'<i>/'+target+'</i></strong><span>'+pct+'% del objetivo</span></div>'+
+      '<div><small>Calorías hoy</small><strong>'+Math.round(nutrition.calories).toLocaleString('es-ES')+' <i>kcal</i></strong><span>'+meals.length+' registros de comida</span></div>'+
+    '</div><div class="elite-progress-track"><span style="width:'+pct+'%"></span></div>'+
+    '<div class="elite-macro-line"><span>Proteína <b>'+Math.round(nutrition.protein)+' g</b></span><span>Carbohidratos <b>'+Math.round(nutrition.carbs)+' g</b></span><span>Grasas <b>'+Math.round(nutrition.fat)+' g</b></span></div></section>'+
+    '<section class="elite-recent-card"><div class="elite-section-label"><span>ACTIVIDAD RECIENTE</span><button data-page="entrenar">Ver historial →</button></div><div class="elite-recent-list">'+recentMarkup+'</div></section>'+
+  '</div>';
 }
-
 function renderTrain(){
   if(state.activeSession)return renderActiveSession();
   const routines=state.routines;
