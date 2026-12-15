@@ -1,6 +1,6 @@
-# EMERITO TRAINING V4.2 — IA, vídeos y sincronización
+# EMERITO TRAINING V1.0 — vídeo, nutrición y experiencia móvil
 
-Aplicación web progresiva de entrenamiento para escritorio y iPhone. Mantiene el almacenamiento local y añade tres integraciones reales: entrenador generativo con OpenAI, demostraciones de ejercicios desde YouTube y cuentas/sincronización entre dispositivos con Supabase.
+Aplicación web progresiva de entrenamiento para escritorio y iPhone. Mantiene el almacenamiento local e integra un entrenador generativo con Gemini, demostraciones de ejercicios MP4 y búsquedas opcionales de YouTube, además de cuentas y sincronización entre dispositivos con Supabase.
 
 ## Ejecutar en Windows
 
@@ -22,13 +22,13 @@ Esta entrega es una PWA instalable (no una app nativa distribuida por App Store)
 
 ## Integración 1 — Coach con IA generativa
 
-El endpoint `api/coach.js` utiliza la OpenAI Responses API. La clave privada permanece en Vercel y nunca se introduce en el navegador.
+El endpoint `api/coach.js` utiliza Gemini API (no OpenAI). La clave privada permanece en Vercel y nunca se introduce en el navegador.
 
 Variables de entorno en Vercel:
 
-- `OPENAI_API_KEY`: clave de API de OpenAI.
+- `GEMINI_API_KEY`: clave privada de Gemini.
 - `COACH_ACCESS_TOKEN`: token aleatorio largo para proteger el endpoint. Crea uno propio y guárdalo también en Ajustes de EMERITO.
-- `OPENAI_MODEL`: opcional; modelo disponible en tu cuenta de API. Por defecto `gpt-4.1-mini`.
+- `GEMINI_MODEL`: opcional; modelo disponible en tu cuenta de Gemini.
 
 En la aplicación: Ajustes y datos → Coach Emerito con IA → introduce `COACH_ACCESS_TOKEN` → Guardar → Probar conexión IA.
 
@@ -99,4 +99,11 @@ La aplicación combina dos bibliotecas gratuitas:
 - **RepDB Exercise Dataset:** 708 ejercicios, ilustraciones de inicio/pico e instrucciones en español. Uso dentro de la app permitido con el crédito visible "Exercise data by RepDB (repdb.co)". Las imágenes de su versión gratuita son ilustraciones fijas, no vídeos.
 - **Workout Free Videos:** 57 demostraciones MP4 en bucle (4–8 segundos), formato 1280×720 y licencia CC0 1.0. Se cargan solo al acercarse a la pantalla para reducir consumo de datos.
 
-Las demostraciones MP4 disponibles se muestran como vídeo en bucle. En el resto se muestran las dos poses disponibles de RepDB. Las rutinas guardan el nombre, músculo, series, repeticiones y descanso con independencia de la fuente visual.
+Las demostraciones MP4 disponibles se muestran como vídeo en bucle y tienen controles manuales para iOS. Cuando el navegador no puede reproducir un clip, se ofrece una alternativa de búsqueda en YouTube si `YOUTUBE_API_KEY` está configurada. En el resto se muestran las dos poses disponibles de RepDB. Las rutinas guardan el nombre, músculo, series, repeticiones y descanso con independencia de la fuente visual.
+
+
+## Nutrición y pruebas
+
+La sección de nutrición permite registrar manualmente comidas y añadir alimentos desde una biblioteca rápida con valores aproximados por 100 g. Selecciona alimento y cantidad para calcular calorías y macros; comprueba siempre la etiqueta del producto porque marca, corte y preparación cambian los valores. Los registros siguen guardándose en el mismo esquema local y sincronizable.
+
+Ejecuta `npm test` para las pruebas unitarias de cálculo de porciones, totales y validación de entradas.
