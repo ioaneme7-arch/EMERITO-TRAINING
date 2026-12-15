@@ -47,3 +47,10 @@ test('nutrition helpers load before the application and are cached by the PWA',(
  assert.ok(html.indexOf('nutrition-utils.js')<html.indexOf('app.js'));
  assert.match(sw,/nutrition-utils\.js/);
 });
+
+test('nutrition screen renders progress against configured daily targets',()=>{
+ const app=fs.readFileSync(path.join(__dirname,'..','app.js'),'utf8');
+ assert.match(app,/nutrition-progress-list/);
+ assert.match(app,/progress\(key\)/);
+ assert.match(app,/apply-food-preset/);
+});
