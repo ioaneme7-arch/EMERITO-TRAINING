@@ -32,6 +32,8 @@ Variables de entorno en Vercel:
 
 En la aplicación: Ajustes y datos → Coach Emerito con IA → introduce `COACH_ACCESS_TOKEN` → Guardar → Probar conexión IA.
 
+**Límite de seguridad actual:** el token compartido se almacena en el navegador para mantener compatibilidad con la instalación existente, por lo que un usuario con acceso a la app puede extraerlo. La validación en tiempo constante y el límite por IP son defensas básicas; no equivalen a autenticación individual. La siguiente fase debe validar el JWT de Supabase Auth por usuario.
+
 Si la API no está configurada o falla, el entrenador lo indica y usa las reglas locales; no simula que la respuesta procede de IA generativa. La API puede tener límites y costes según el proyecto y el modelo configurado; comprueba las condiciones vigentes del proveedor.
 
 ## Integración 2 — Vídeos reales de ejercicios
