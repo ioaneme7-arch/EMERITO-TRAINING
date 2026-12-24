@@ -32,7 +32,7 @@ test('Coach API rejects methods other than POST', async () => {
 });
 
 test('Coach API rejects an invalid access token', async t => {
-  process.env.COACH_ACCESS_TOKEN = 'a-valid-test-token-that-is-long-enough';
+  process.env.COACH_ACCESS_TOKEN = 'emerito-test-token-0123456789abcdef0123456789abcdef';
   const handler = require('../api/coach');
   const req = mockRequest('POST', { headers: { authorization: 'Bearer invalid-token' } });
   const res = mockResponse();
@@ -41,11 +41,11 @@ test('Coach API rejects an invalid access token', async t => {
 });
 
 test('Coach API requires a non-empty prompt', async t => {
-  process.env.COACH_ACCESS_TOKEN = 'a-valid-test-token-that-is-long-enough';
+  process.env.COACH_ACCESS_TOKEN = 'emerito-test-token-0123456789abcdef0123456789abcdef';
   delete process.env.GEMINI_API_KEY;
   const handler = require('../api/coach');
   const req = mockRequest('POST', {
-    headers: { authorization: 'a-valid-test-token-that-is-long-enough' },
+    headers: { authorization: 'emerito-test-token-0123456789abcdef0123456789abcdef' },
     body: { question: '   ' }
   });
   const res = mockResponse();
