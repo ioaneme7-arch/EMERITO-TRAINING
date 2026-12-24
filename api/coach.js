@@ -48,7 +48,7 @@ module.exports = async function handler(req, res) {
   }
 
   const accessToken = process.env.COACH_ACCESS_TOKEN;
-  const providedToken = String(req.headers.authorization || '').replace(/^Bearer\\s+/i, '');
+  const providedToken = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '');
   if (!accessToken || accessToken.length < 24) {
     return res.status(503).json({ error: 'El acceso al Coach IA no está configurado correctamente.' });
   }
