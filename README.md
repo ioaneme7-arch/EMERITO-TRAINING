@@ -32,7 +32,7 @@ Variables de entorno en Vercel:
 - `COACH_ACCESS_TOKEN`: opcional, token heredado de compatibilidad para instalaciones que no usan una sesión Supabase.
 - `GEMINI_MODEL`: opcional; modelo Gemini disponible en tu proyecto. El endpoint utiliza `gemini-3.8-flash` como valor predeterminado.
 
-En la aplicación: Ajustes y datos → Coach Emerito con IA → introduce `COACH_ACCESS_TOKEN` → Guardar → Probar conexión IA.
+En la aplicación: inicia sesión con tu cuenta Supabase y pulsa **Probar conexión IA**. Si no utilizas una sesión Supabase, puedes introducir el `COACH_ACCESS_TOKEN` heredado en Ajustes como alternativa.
 
 **Autenticación:** cuando hay una sesión iniciada, la aplicación envía el JWT de Supabase y el servidor lo valida contra Supabase Auth; aplica límites por IP y por usuario. `COACH_ACCESS_TOKEN` queda como alternativa heredada. No uses un token compartido como único control de acceso en una instalación pública.
 
