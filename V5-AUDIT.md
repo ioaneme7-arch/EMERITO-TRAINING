@@ -122,7 +122,7 @@ Módulos visibles en la navegación: resumen, entrenamiento, biblioteca de ejerc
 
 ### Validación
 - El workflow ejecuta comprobaciones de sintaxis de JavaScript y pruebas unitarias de las API.
-- Los primeros intentos de CI detectaron un fallo en el test de configuración del Coach; se ha simplificado ese test para hacerlo determinista. El workflow del commit `0e140ee6d0f48373ebf906ba81b129778567e353` terminó correctamente: comprobaciones de sintaxis y 5 pruebas de API aprobadas. El workflow se ampliará también para comprobar `integrations.js` y `sw.js`.
+- Los primeros intentos de CI detectaron un fallo en el test de configuración del Coach; se ha simplificado ese test para hacerlo determinista. El workflow del commit `eb12077d68cba6b6afa27ae45d9c9d01267fa8bf` terminó correctamente: comprobaciones de sintaxis y 6 pruebas de API aprobadas, incluida la autenticación Supabase y el aislamiento de la clave Gemini. El workflow comprueba `app.js`, `cloud.js`, `integrations.js`, `sw.js` y ambas API.
 
 
 ### Preview y revisión pendiente
@@ -133,4 +133,7 @@ Módulos visibles en la navegación: resumen, entrenamiento, biblioteca de ejerc
 - [ ] Revisión de conflicto con dos dispositivos editando a la vez.
 
 ### Nota de seguridad del Coach
-El token compartido actual se guarda en el navegador para mantener compatibilidad con la instalación existente; por tanto, un usuario con acceso al navegador puede extraerlo. La comparación en tiempo constante y el límite por IP son defensas básicas, no sustituyen la autenticación individual. La siguiente mejora de seguridad debe migrar el endpoint a validar el JWT de Supabase Auth por usuario y aplicar límites por cuenta.
+- [x] El endpoint prefiere validar el JWT de Supabase Auth contra `/auth/v1/user`, identifica al usuario y aplica límites por IP y por cuenta.
+- [x] Se conserva `COACH_ACCESS_TOKEN` como alternativa heredada; al estar en el navegador, puede extraerse y no debe considerarse autenticación individual.
+- [x] `SUPABASE_URL` y `SUPABASE_ANON_KEY` se han configurado solo para el entorno Preview de Vercel. No se han modificado variables de producción.
+- [ ] Antes de pasar V5 a producción, añadir esas dos variables al entorno Production y probar el flujo con una cuenta real.
