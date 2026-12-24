@@ -1,6 +1,6 @@
-# EMERITO TRAINING V4.2 — IA, vídeos y sincronización
+# EMERITO TRAINING V5.0 — rama de desarrollo
 
-Aplicación web progresiva de entrenamiento para escritorio y iPhone. Mantiene el almacenamiento local y añade tres integraciones reales: entrenador generativo con OpenAI, demostraciones de ejercicios desde YouTube y cuentas/sincronización entre dispositivos con Supabase.
+Aplicación web progresiva de entrenamiento para escritorio y iPhone. Esta rama desarrolla V5.0 sobre la aplicación existente: registro de fuerza con RIR, análisis nutricional semanal, copias locales antes de restaurar desde la nube, protección adicional de las API y sincronización Supabase.
 
 ## Ejecutar en Windows
 
@@ -57,7 +57,7 @@ Se utiliza el proyecto Supabase EMERITO existente y una tabla Postgres `emerito_
 3. En tu primer dispositivo pulsa **Subir datos de este dispositivo**.
 4. En el segundo dispositivo inicia sesión y pulsa **Descargar datos de la nube**. La descarga sustituye los datos locales de entrenamiento; las fotos locales se conservan.
 
-Tras la primera subida/descarga, se activa la sincronización automática con un pequeño retardo después de guardar cambios. Usa el mismo usuario en ambos dispositivos. Evita editar la misma rutina simultáneamente en dos dispositivos: el registro completo más reciente prevalecerá al sincronizar.
+Tras la primera subida/descarga, se activa la sincronización automática con un pequeño retardo después de guardar cambios. Usa el mismo usuario en ambos dispositivos. La sincronización automática compara la fecha remota con la última copia conocida y se detiene si detecta cambios más recientes en otro dispositivo. La descarga crea antes una copia local recuperable. La subida manual permite reemplazar la copia cloud tras confirmación. Este control reduce sobrescrituras accidentales, pero no es todavía una resolución atómica de conflictos ante dos escrituras simultáneas.
 
 ### Datos que se sincronizan
 
@@ -65,13 +65,34 @@ Rutinas, entrenamientos, pesos, medidas, recuperación, nutrición, pruebas fís
 
 ### Datos que no se sincronizan
 
-Las fotografías de progreso (se quedan en cada dispositivo), las claves/tokens de acceso del coach y las credenciales de Supabase. Exporta una copia JSON periódicamente como respaldo independiente.
+Las fotografías de progreso (se quedan en cada dispositivo), las claves/tokens de acceso del coach y las credenciales de Supabase. Exporta una copia JSON periódicamente como respaldo independiente. Antes de descargar datos desde la nube, EMERITO conserva hasta cinco copias locales en IndexedDB; puedes restaurar la última desde Ajustes. Al restaurar una copia antigua, la sincronización automática se pausa y debes revisar los datos antes de volver a subirlos.
 
 La clave `anon`/`publishable` está diseñada para estar en el cliente, pero la seguridad depende de que el script SQL se haya ejecutado y RLS permanezca activado. Nunca pegues la clave `service_role` en la aplicación.
 
 ## Variables de entorno resumidas
 
 Consulta `.env.example`. Configúralas en Vercel → Project → Settings → Environment Variables. No las subas al repositorio.
+
+
+## Mejoras V5
+
+- Cada serie del entrenamiento en directo permite registrar peso, repeticiones y RIR (repeticiones en reserva).
+- Nutrición muestra los totales diarios y el resumen de los últimos siete días. Los cálculos usan únicamente alimentos y cantidades introducidos.
+- El Coach IA valida y limita el contexto que recibe, protege el token y aplica un límite de consultas por instancia.
+- La API de vídeos valida la consulta, limita búsquedas y mantiene una caché acotada.
+- La PWA incrementa la versión de caché al publicar cambios para actualizar instalaciones existentes.
+
+Los límites de consultas en memoria son una protección básica por instancia, no un sistema global de cuotas. Para producción con más usuarios se recomienda un almacén compartido de rate limiting y control de versión atómico en Supabase.
+
+## Comprobaciones automáticas
+
+Con Node.js 20 o superior:
+
+```bash
+npm test
+```
+
+El comando comprueba la sintaxis de los archivos JavaScript principales y ejecuta pruebas de regresión de las rutas API. No sustituye las pruebas manuales en Safari de iPhone, la comprobación de las credenciales de Vercel ni la revisión del despliegue Preview.
 
 ## Archivos
 
