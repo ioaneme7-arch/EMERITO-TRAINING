@@ -96,3 +96,30 @@ Módulos visibles en la navegación: resumen, entrenamiento, biblioteca de ejerc
 - Las claves privadas no aparecen en cliente ni en Git.
 - Supabase mantiene aislamiento de datos por usuario.
 - La versión de producción no cambia hasta aprobar la Preview.
+
+
+## Progreso de implementación V5 (24-12-2026)
+
+### Cambios realizados en esta rama
+- [x] API Coach: comparación de token en tiempo constante, validación de método/pregunta, límite de longitud, limpieza y límite de tamaño/profundidad del contexto, timeout del proveedor y respuestas de error más seguras.
+- [x] API de vídeos: validación/normalización de consulta, límite de longitud, timeout, caché acotada y límites de búsqueda por IP.
+- [x] Protección básica contra sobrescrituras automáticas: antes de sincronizar, el cliente compara la fecha de la copia remota con su última sincronización conocida y detiene la subida si detecta una copia más reciente.
+- [x] La subida manual conserva su confirmación explícita y puede reemplazar la copia remota bajo decisión del usuario.
+- [x] Copia local en IndexedDB antes de descargar una copia cloud; se conservan hasta cinco instantáneas locales.
+- [x] Acción para restaurar la última copia local. Tras restaurar, la sincronización automática queda pausada para no subir una instantánea antigua por accidente.
+- [x] Nutrición: vista de los últimos siete días, totales y barras de avance de objetivos de calorías/proteína basadas únicamente en registros introducidos.
+- [x] Entrenamiento: campo RIR visible por serie en el registro en directo, adaptado a la cuadrícula móvil.
+- [x] Coach local: se elimina la recomendación de horarios fijos; usa la disponibilidad y los días configurados en el perfil.
+- [x] PWA: versión de caché incrementada para que dispositivos instalados reciban los archivos actualizados.
+- [x] Primer conjunto de pruebas con Node.js y workflow de GitHub Actions.
+
+### Limitaciones conocidas pendientes de resolver
+- El límite de uso de las API es por instancia en memoria. Para un límite global y resistente a reinicios se necesita almacenamiento compartido o un proveedor de rate limiting.
+- La detección de conflictos de sincronización reduce sobrescrituras accidentales, pero no es una operación atómica en base de datos. Para resolver carreras entre dos escrituras simultáneas se necesita control de versión/RPC en Supabase.
+- La interfaz y las interacciones deben verificarse manualmente en Safari de iPhone y en escritorio; una comprobación de sintaxis no sustituye pruebas de uso real.
+- La integración con Gemini y YouTube requiere credenciales válidas configuradas en Vercel. No se han probado llamadas reales sin esas credenciales.
+- La publicación en producción queda bloqueada hasta completar pruebas, Preview y aprobación del usuario.
+
+### Validación
+- El workflow ejecuta comprobaciones de sintaxis de JavaScript y pruebas unitarias de las API.
+- Los primeros intentos de CI detectaron un fallo en el test de configuración del Coach; se ha simplificado ese test para hacerlo determinista. No marcar como validado hasta que el último workflow de la rama termine correctamente.
