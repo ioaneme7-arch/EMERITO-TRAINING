@@ -167,9 +167,11 @@ async function restoreLatestLocalBackup(){
   }
   if(!backup?.state) throw new Error('No hay ninguna copia local anterior disponible.');
   state=mergeDefaults(backup.state);
+  // Restoring an older snapshot must not silently upload it over a newer cloud copy.
+  localStorage.removeItem('emerito-cloud-auto-sync-v1');
   await persist();
   render();
-  toast('Copia local restaurada.');
+  toast('Copia local restaurada. Sincronización automática pausada: revisa los datos antes de volver a subirlos.');
   return {createdAt:backup.createdAt};
 }
 window.EMERITO_BACKUP_STATE=backupLocalState;
