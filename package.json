@@ -7,6 +7,6 @@
     "node": ">=20"
   },
   "scripts": {
-    "test": "node --check app.js && node --check cloud.js && node --check api/coach.js && node --check api/videos.js && node --test"
+    "test": "node --check app.js && node --check cloud.js && node --check integrations.js && node --check sw.js && node --check api/coach.js && node --check api/videos.js && node --test"
   }
 }
