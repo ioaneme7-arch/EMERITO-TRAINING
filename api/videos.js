@@ -8,6 +8,9 @@ const MAX_CACHE_ITEMS = 250;
 
 function allowed(ip) {
   const now = Date.now();
+  if (rateBuckets.size > 1000) {
+    for (const [bucketIp, bucket] of rateBuckets) if (bucket.resetAt <= now) rateBuckets.delete(bucketIp);
+  }
   const current = rateBuckets.get(ip);
   if (!current || current.resetAt <= now) {
     rateBuckets.set(ip, { count: 1, resetAt: now + RATE_WINDOW_MS });
