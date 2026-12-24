@@ -724,7 +724,7 @@ function buildCoachApiContext(){
 async function tryGenerativeCoachReply(question){
   if(!location.protocol.startsWith('http'))return null;
   try{
-    const headers={'Content-Type':'application/json'};if(state.preferences?.coachAccessToken)headers.Authorization=`Bearer ${state.preferences.coachAccessToken}`;const response=await fetch('./api/coach',{method:'POST',headers,body:JSON.stringify({question,context:buildCoachApiContext()})});
+    const headers={'Content-Type':'application/json'};let session=null;try{session=await window.EMERITO_CLOUD?.session();}catch{}const accessToken=session?.access_token||state.preferences?.coachAccessToken||'';if(accessToken)headers.Authorization=`Bearer ${accessToken}`;const response=await fetch('./api/coach',{method:'POST',headers,body:JSON.stringify({question,context:buildCoachApiContext()})});
     if(!response.ok)return null;
     const data=await response.json();
     return typeof data.reply==='string'&&data.reply.trim()?data.reply.trim():null;
