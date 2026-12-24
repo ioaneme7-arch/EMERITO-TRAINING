@@ -50,17 +50,40 @@ module.exports = async function handler(req, res) {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
-  const accessToken = process.env.COACH_ACCESS_TOKEN;
-  const providedToken = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '');
-  if (!accessToken) {
-    return res.status(503).json({ error: 'El acceso al Coach IA no está configurado correctamente.' });
+  const providedToken = String(req.headers.authorization || '').replace(/^Bearer\\s+/i, '').trim();
+  const supabaseUrl = String(process.env.SUPABASE_URL || '').replace(/\\/$/, '');
+  const supabaseAnonKey = process.env.SUPABASE_ANON_KEY || '';
+  let authenticatedUserId = null;
+
+  // Prefer a real Supabase user session. The anon/publishable key is not a secret.
+  if (providedToken && supabaseUrl && supabaseAnonKey) {
+    try {
+      const authResponse = await fetch(supabaseUrl + '/auth/v1/user', {
+        method: 'GET',
+        headers: { apikey: supabaseAnonKey, Authorization: 'Bearer ' + providedToken },
+        signal: AbortSignal.timeout(8000)
+      });
+      if (authResponse.ok) {
+        const authUser = await authResponse.json().catch(() => ({}));
+        if (typeof authUser.id === 'string' && authUser.id) authenticatedUserId = authUser.id;
+      }
+    } catch (error) {
+      console.warn('Supabase auth validation unavailable', error?.name || 'UnknownError');
+    }
   }
-  if (!safeEqual(providedToken, accessToken)) {
-    return res.status(401).json({ error: 'Acceso al coach no autorizado.' });
+
+  // Backward-compatible fallback for installations not yet configured for Supabase JWT auth.
+  const legacyToken = process.env.COACH_ACCESS_TOKEN || '';
+  const legacyAllowed = !!legacyToken && safeEqual(providedToken, legacyToken);
+  if (!authenticatedUserId && !legacyAllowed) {
+    if (!legacyToken && !(supabaseUrl && supabaseAnonKey)) {
+      return res.status(503).json({ error: 'Configura la autenticación Supabase o COACH_ACCESS_TOKEN en Vercel.' });
+    }
+    return res.status(401).json({ error: 'Acceso al coach no autorizado. Inicia sesión o revisa tu token.' });
   }
 
   const ip = String(req.headers['x-forwarded-for'] || req.socket?.remoteAddress || 'unknown').split(',')[0].trim();
-  if (!rateLimit(ip)) {
+  if (!rateLimit('ip:' + ip) || (authenticatedUserId && !rateLimit('user:' + authenticatedUserId))) {
     res.setHeader('Retry-After', String(Math.ceil(RATE_WINDOW_MS / 1000)));
     return res.status(429).json({ error: 'Has alcanzado el límite temporal de consultas. Inténtalo más tarde.' });
   }
