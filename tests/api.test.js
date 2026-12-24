@@ -40,17 +40,13 @@ test('Coach API rejects an invalid access token', async t => {
   assert.equal(res.statusCode, 401);
 });
 
-test('Coach API requires a non-empty prompt', async t => {
-  process.env.COACH_ACCESS_TOKEN = 'emerito-test-token-0123456789abcdef0123456789abcdef';
-  delete process.env.GEMINI_API_KEY;
+test('Coach API requires a configured access token', async () => {
+  delete process.env.COACH_ACCESS_TOKEN;
   const handler = require('../api/coach');
-  const req = mockRequest('POST', {
-    headers: { authorization: 'emerito-test-token-0123456789abcdef0123456789abcdef' },
-    body: { question: '   ' }
-  });
+  const req = mockRequest('POST', { headers: {}, body: { question: 'test' } });
   const res = mockResponse();
   await handler(req, res);
-  assert.equal(res.statusCode, 400);
+  assert.equal(res.statusCode, 503);
 });
 
 test('Video API rejects methods other than GET', async () => {
