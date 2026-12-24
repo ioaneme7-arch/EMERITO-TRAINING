@@ -22,17 +22,17 @@ Esta entrega es una PWA instalable (no una app nativa distribuida por App Store)
 
 ## Integración 1 — Coach con IA generativa
 
-El endpoint `api/coach.js` utiliza la OpenAI Responses API. La clave privada permanece en Vercel y nunca se introduce en el navegador.
+El endpoint activo `api/coach.js` utiliza Gemini API. La clave privada permanece en Vercel y nunca se introduce en el navegador. El archivo `coach.js` de la raíz conserva una implementación anterior con OpenAI y no es el endpoint desplegado por la ruta `/api/coach`.
 
 Variables de entorno en Vercel:
 
-- `OPENAI_API_KEY`: clave de API de OpenAI.
+- `GEMINI_API_KEY`: clave de Gemini API.
 - `COACH_ACCESS_TOKEN`: token aleatorio largo para proteger el endpoint. Crea uno propio y guárdalo también en Ajustes de EMERITO.
-- `OPENAI_MODEL`: opcional; modelo disponible en tu cuenta de API. Por defecto `gpt-4.1-mini`.
+- `GEMINI_MODEL`: opcional; modelo Gemini disponible en tu proyecto. El endpoint utiliza `gemini-3.8-flash` como valor predeterminado.
 
 En la aplicación: Ajustes y datos → Coach Emerito con IA → introduce `COACH_ACCESS_TOKEN` → Guardar → Probar conexión IA.
 
-Si la API no está configurada o falla, el entrenador lo indica y usa las reglas locales; no simula que la respuesta procede de IA generativa. La API se factura por separado; una suscripción de ChatGPT no incluye saldo de API.
+Si la API no está configurada o falla, el entrenador lo indica y usa las reglas locales; no simula que la respuesta procede de IA generativa. La API puede tener límites y costes según el proyecto y el modelo configurado; comprueba las condiciones vigentes del proveedor.
 
 ## Integración 2 — Vídeos reales de ejercicios
 
