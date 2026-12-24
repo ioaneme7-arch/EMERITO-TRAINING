@@ -123,3 +123,14 @@ Módulos visibles en la navegación: resumen, entrenamiento, biblioteca de ejerc
 ### Validación
 - El workflow ejecuta comprobaciones de sintaxis de JavaScript y pruebas unitarias de las API.
 - Los primeros intentos de CI detectaron un fallo en el test de configuración del Coach; se ha simplificado ese test para hacerlo determinista. El workflow del commit `0e140ee6d0f48373ebf906ba81b129778567e353` terminó correctamente: comprobaciones de sintaxis y 5 pruebas de API aprobadas. El workflow se ampliará también para comprobar `integrations.js` y `sw.js`.
+
+
+### Preview y revisión pendiente
+- [x] Vercel Preview desplegada y en estado READY para el commit `1e7cb40e99ae1a3a48a2f62be8aa6c14e020bc41`.
+- [x] Smoke check HTTP: la página principal y los archivos `app.js`, `cloud.js` y `sw.js` responden 200; `api/coach` rechaza GET con 405; `api/videos` devuelve resultados reales para una búsqueda de press banca.
+- [ ] Prueba visual e interactiva en Safari iPhone (teclado, scroll de modales, navegación inferior, sesión con RIR, importación/restauración de copias).
+- [ ] Prueba real de Coach con sesión/credenciales configuradas en Vercel.
+- [ ] Revisión de conflicto con dos dispositivos editando a la vez.
+
+### Nota de seguridad del Coach
+El token compartido actual se guarda en el navegador para mantener compatibilidad con la instalación existente; por tanto, un usuario con acceso al navegador puede extraerlo. La comparación en tiempo constante y el límite por IP son defensas básicas, no sustituyen la autenticación individual. La siguiente mejora de seguridad debe migrar el endpoint a validar el JWT de Supabase Auth por usuario y aplicar límites por cuenta.
