@@ -90,8 +90,11 @@
     if(error) throw error;
     if(!data?.payload) throw new Error('La cuenta todavía no tiene una copia en la nube. En el primer dispositivo pulsa «Subir datos actuales».');
     const local=window.EMERITO_GET_STATE?.();
+    if (typeof window.EMERITO_BACKUP_STATE !== 'function') throw new Error('No se pudo preparar una copia local de seguridad. Recarga la aplicación antes de descargar datos.');
+    await window.EMERITO_BACKUP_STATE();
     const merged={...data.payload, photos:local?.photos || [], preferences:{...(data.payload.preferences||{}),coachAccessToken:local?.preferences?.coachAccessToken||''}};
-    await window.EMERITO_REPLACE_STATE?.(merged);
+    if (typeof window.EMERITO_REPLACE_STATE !== 'function') throw new Error('No se pudo restaurar el estado de la aplicación.');
+    await window.EMERITO_REPLACE_STATE(merged);
     localStorage.setItem(AUTO_KEY,'1');
     localStorage.setItem(LAST_SYNC_KEY,data.updated_at || new Date().toISOString());
     return { ok:true, updatedAt:data.updated_at };
