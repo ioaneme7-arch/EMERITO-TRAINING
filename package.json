@@ -1,0 +1,12 @@
+{
+  "name": "emerito-training",
+  "version": "5.0.0",
+  "private": true,
+  "description": "EMERITO TRAINING progressive web application",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test"
+  }
+}
