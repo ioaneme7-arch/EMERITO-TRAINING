@@ -50,8 +50,8 @@ module.exports = async function handler(req, res) {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
-  const providedToken = String(req.headers.authorization || '').replace(/^Bearer\\s+/i, '').trim();
-  const supabaseUrl = String(process.env.SUPABASE_URL || '').replace(/\\/$/, '');
+  const providedToken = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '').trim();
+  const supabaseUrl = String(process.env.SUPABASE_URL || '').replace(/\/$/, '');
   const supabaseAnonKey = process.env.SUPABASE_ANON_KEY || '';
   let authenticatedUserId = null;
 
