@@ -8,6 +8,9 @@ const MAX_CONTEXT_BYTES = 12000;
 
 function rateLimit(key) {
   const now = Date.now();
+  if (rateBuckets.size > 1000) {
+    for (const [bucketKey, bucket] of rateBuckets) if (bucket.resetAt <= now) rateBuckets.delete(bucketKey);
+  }
   const current = rateBuckets.get(key);
   if (!current || current.resetAt <= now) {
     rateBuckets.set(key, { count: 1, resetAt: now + RATE_WINDOW_MS });
@@ -23,18 +26,18 @@ function safeEqual(a, b) {
   return left.length === right.length && crypto.timingSafeEqual(left, right);
 }
 
-function cleanContext(value, depth = 0) {
-  if (depth > 5 || value == null) return null;
-  if (typeof value === 'string') return value.slice(0, 1200);
+function cleanContext(value, depth = 0, budget = { remaining: 1200 }) {
+  if (budget.remaining-- <= 0 || depth > 4 || value == null) return null;
+  if (typeof value === 'string') return value.slice(0, 800);
   if (typeof value === 'number') return Number.isFinite(value) ? value : null;
   if (typeof value === 'boolean') return value;
-  if (Array.isArray(value)) return value.slice(0, 80).map(item => cleanContext(item, depth + 1));
+  if (Array.isArray(value)) return value.slice(0, 40).map(item => cleanContext(item, depth + 1, budget));
   if (typeof value !== 'object' || Object.getPrototypeOf(value) !== Object.prototype) return null;
 
   const result = {};
-  for (const [key, item] of Object.entries(value).slice(0, 100)) {
+  for (const [key, item] of Object.entries(value).slice(0, 50)) {
     if (/token|secret|password|api.?key|authorization|email/i.test(key)) continue;
-    result[key.slice(0, 80)] = cleanContext(item, depth + 1);
+    result[key.slice(0, 80)] = cleanContext(item, depth + 1, budget);
   }
   return result;
 }
