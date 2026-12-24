@@ -45,7 +45,7 @@ test('Coach API requires a non-empty prompt', async t => {
   delete process.env.GEMINI_API_KEY;
   const handler = require('../api/coach');
   const req = mockRequest('POST', {
-    headers: { authorization: 'Bearer a-valid-test-token-that-is-long-enough' },
+    headers: { authorization: 'a-valid-test-token-that-is-long-enough' },
     body: { question: '   ' }
   });
   const res = mockResponse();
