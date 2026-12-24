@@ -122,4 +122,4 @@ Módulos visibles en la navegación: resumen, entrenamiento, biblioteca de ejerc
 
 ### Validación
 - El workflow ejecuta comprobaciones de sintaxis de JavaScript y pruebas unitarias de las API.
-- Los primeros intentos de CI detectaron un fallo en el test de configuración del Coach; se ha simplificado ese test para hacerlo determinista. No marcar como validado hasta que el último workflow de la rama termine correctamente.
+- Los primeros intentos de CI detectaron un fallo en el test de configuración del Coach; se ha simplificado ese test para hacerlo determinista. El workflow del commit `0e140ee6d0f48373ebf906ba81b129778567e353` terminó correctamente: comprobaciones de sintaxis y 5 pruebas de API aprobadas. El workflow se ampliará también para comprobar `integrations.js` y `sw.js`.
