@@ -1,6 +1,6 @@
 /* EMERITO TRAINING — primera versión local, sin cuenta ni servicios externos. */
 const DB_NAME = 'emerito-training-db';
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 const STORAGE_KEY = 'emerito-training-state-v1';
 const $ = (s, root=document) => root.querySelector(s);
 const $$ = (s, root=document) => [...root.querySelectorAll(s)];
@@ -117,10 +117,64 @@ let timerRemaining=0;
 let toastTimeout=null;
 let coachTyping=false;
 
-function openDB(){return new Promise((resolve,reject)=>{if(!('indexedDB' in window)){resolve(null);return;}const req=indexedDB.open(DB_NAME,DB_VERSION);req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains('app'))db.createObjectStore('app');};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});}
+function openDB(){return new Promise((resolve,reject)=>{if(!('indexedDB' in window)){resolve(null);return;}const req=indexedDB.open(DB_NAME,DB_VERSION);req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains('app'))db.createObjectStore('app');if(!db.objectStoreNames.contains('backups'))db.createObjectStore('backups');};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});}
 let dbPromise=openDB().catch(()=>null);
 async function loadState(){try{const db=await dbPromise;if(db){const value=await new Promise((resolve,reject)=>{const tx=db.transaction('app','readonly');const rq=tx.objectStore('app').get('main');rq.onsuccess=()=>resolve(rq.result);rq.onerror=()=>reject(rq.error);});if(value)return mergeDefaults(value);}}catch(e){console.warn('IndexedDB load fallback',e);}try{const raw=localStorage.getItem(STORAGE_KEY);if(raw)return mergeDefaults(JSON.parse(raw));}catch(e){console.warn(e);}return structuredClone(DEFAULT);}
 async function persist(){try{const db=await dbPromise;if(db){await new Promise((resolve,reject)=>{const tx=db.transaction('app','readwrite');tx.objectStore('app').put(state,'main');tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});}else localStorage.setItem(STORAGE_KEY,JSON.stringify(state));}catch(e){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state));}catch(err){console.error(err);toast('No se pudo guardar: almacenamiento lleno.');}}try{window.EMERITO_CLOUD?.scheduleSync();}catch(e){console.warn(e);}}
+
+async function backupLocalState(){
+  if(!state) throw new Error('No hay datos locales que respaldar.');
+  const snapshot=JSON.parse(JSON.stringify(state));
+  const db=await dbPromise;
+  if(!db){localStorage.setItem('emerito-local-backup-v1',JSON.stringify({createdAt:new Date().toISOString(),state:snapshot}));return true;}
+  if(!db.objectStoreNames.contains('backups')) throw new Error('El almacén de copias no está disponible. Recarga la aplicación e inténtalo de nuevo.');
+  await new Promise((resolve,reject)=>{
+    const tx=db.transaction('backups','readwrite');
+    const store=tx.objectStore('backups');
+    const key='backup-'+Date.now();
+    store.put({createdAt:new Date().toISOString(),state:snapshot},key);
+    const keysReq=store.getAllKeys();
+    keysReq.onsuccess=()=>{
+      const keys=keysReq.result.sort().reverse();
+      keys.slice(5).forEach(oldKey=>store.delete(oldKey));
+    };
+    keysReq.onerror=()=>reject(keysReq.error);
+    tx.oncomplete=resolve;
+    tx.onerror=()=>reject(tx.error);
+    tx.onabort=()=>reject(tx.error||new Error('No se pudo crear la copia local.'));
+  });
+  return true;
+}
+async function restoreLatestLocalBackup(){
+  let backup=null;
+  const db=await dbPromise;
+  if(db&&db.objectStoreNames.contains('backups')){
+    backup=await new Promise((resolve,reject)=>{
+      const tx=db.transaction('backups','readonly');
+      const store=tx.objectStore('backups');
+      const keysReq=store.getAllKeys();
+      keysReq.onsuccess=()=>{
+        const key=keysReq.result.sort().reverse()[0];
+        if(!key){resolve(null);return;}
+        const valueReq=store.get(key);
+        valueReq.onsuccess=()=>resolve(valueReq.result||null);
+        valueReq.onerror=()=>reject(valueReq.error);
+      };
+      keysReq.onerror=()=>reject(keysReq.error);
+    });
+  }else{
+    try{backup=JSON.parse(localStorage.getItem('emerito-local-backup-v1')||'null');}catch{}
+  }
+  if(!backup?.state) throw new Error('No hay ninguna copia local anterior disponible.');
+  state=mergeDefaults(backup.state);
+  await persist();
+  render();
+  toast('Copia local restaurada.');
+  return {createdAt:backup.createdAt};
+}
+window.EMERITO_BACKUP_STATE=backupLocalState;
+window.EMERITO_RESTORE_BACKUP=restoreLatestLocalBackup;
+
 async function update(mutator){mutator(state);await persist();render();}
 function toast(msg){const el=$('#toast');el.textContent=msg;el.classList.add('show');clearTimeout(toastTimeout);toastTimeout=setTimeout(()=>el.classList.remove('show'),2500);}
 function pageTitle(page){return ({inicio:'Resumen',entrenar:'Entrenamiento',ejercicios:'Biblioteca de ejercicios',rutinas:'Mis rutinas',progreso:'Progreso físico',bombero:'Preparación física',recuperacion:'Recuperación',nutricion:'Nutrición',asistente:'Coach Emerito',ajustes:'Ajustes y datos'})[page]||'Resumen';}
@@ -238,7 +292,7 @@ function renderSettings(){const p=state.profile;const cloudCfg=window.EMERITO_CL
 return `${pageHeading('CONFIGURACIÓN','Ajustes y datos','Gestiona tu perfil, activa los servicios conectados y conserva tus registros.',`<button class="btn btn-primary" data-action="save-profile-open">Editar perfil</button>`)}
 <div class="grid section-grid"><section class="card">${cardHeader('Mi perfil','Datos utilizados para personalizar la experiencia')}<div class="list"><div class="list-row"><span class="muted">Nombre</span><strong>${esc(p.name)}</strong></div><div class="list-row"><span class="muted">Edad</span><strong>${p.age} años</strong></div><div class="list-row"><span class="muted">Altura</span><strong>${p.height} cm</strong></div><div class="list-row"><span class="muted">Peso de referencia</span><strong>${p.currentWeight} kg</strong></div><div class="list-row"><span class="muted">Sesiones semanales objetivo</span><strong>${p.daysPerWeek}</strong></div><div class="list-row"><span class="muted">Disponibilidad</span><strong>${esc(p.workSchedule)}</strong></div></div></section>
 <section class="card">${cardHeader('Tus datos','Copia local de seguridad')}<p class="muted" style="font-size:11px;line-height:1.6">Exporta o restaura una copia JSON. La sincronización en la nube se configura en el apartado siguiente. Las fotos de progreso permanecen en el dispositivo y no se suben a la nube.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button class="btn btn-primary" data-action="export-data">↓ Exportar copia JSON</button><label class="btn btn-ghost" for="importInput">↑ Importar copia</label><input class="sr-only" id="importInput" type="file" accept="application/json"></div><div class="divider"></div><button class="btn btn-danger" data-action="reset-data">Restablecer aplicación</button></section>
-<section class="card integration-card">${cardHeader('Sincronización PC ↔ iPhone','Cuenta privada con Supabase')}<p class="muted small-copy">Configura un proyecto Supabase para tener una cuenta con correo y contraseña. Tus rutinas, entrenamientos, pesos, medidas, recuperación, nutrición y ajustes se sincronizan entre dispositivos. Las fotografías y el token del coach no se suben.</p><form data-form="cloud-config"><div class="form-grid"><div class="field full"><label>URL del proyecto Supabase</label><input name="projectUrl" type="url" required placeholder="https://tu-proyecto.supabase.co" value="${esc(cloudCfg.url||'')}"></div><div class="field full"><label>Clave pública anon / publishable</label><input name="anonKey" type="password" required autocomplete="off" placeholder="sb_publishable_… o clave anon JWT" value="${esc(cloudCfg.anonKey||'')}"><small class="help">No uses la clave service_role. La clave pública está protegida por las políticas RLS de la base de datos.</small></div></div><div class="form-actions"><button class="btn btn-primary">Guardar conexión Supabase</button></div></form><div class="divider"></div><form data-form="cloud-auth"><div class="form-grid"><div class="field"><label>Correo electrónico</label><input name="email" type="email" required autocomplete="email" placeholder="tu@email.com"></div><div class="field"><label>Contraseña</label><input name="password" type="password" required minlength="8" autocomplete="current-password" placeholder="Mínimo 8 caracteres"></div></div><div class="form-actions"><button class="btn btn-primary" name="mode" value="login">Iniciar sesión</button><button class="btn btn-ghost" name="mode" value="register">Crear cuenta</button></div></form><div class="cloud-status" id="cloudStatus"><span class="live-dot"></span> ${cloudReady?'Conexión configurada. Comprueba la sesión.':'Pendiente de configurar Supabase.'}</div><div class="form-actions"><button class="btn btn-primary" type="button" data-integration="cloud-download">↓ Descargar datos de la nube</button><button class="btn btn-ghost" type="button" data-integration="cloud-upload">↑ Subir datos de este dispositivo</button><button class="btn btn-ghost" type="button" data-integration="cloud-logout">Cerrar sesión</button></div><p class="help">Última sincronización: ${cloudLast?fmtDate(cloudLast.slice(0,10))+' · '+new Date(cloudLast).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'}):'Todavía no sincronizado'}. En un dispositivo nuevo, descarga primero la copia de la nube; en el primero, sube los datos actuales.</p></section>
+<section class="card integration-card">${cardHeader('Sincronización PC ↔ iPhone','Cuenta privada con Supabase')}<p class="muted small-copy">Configura un proyecto Supabase para tener una cuenta con correo y contraseña. Tus rutinas, entrenamientos, pesos, medidas, recuperación, nutrición y ajustes se sincronizan entre dispositivos. Las fotografías y el token del coach no se suben.</p><form data-form="cloud-config"><div class="form-grid"><div class="field full"><label>URL del proyecto Supabase</label><input name="projectUrl" type="url" required placeholder="https://tu-proyecto.supabase.co" value="${esc(cloudCfg.url||'')}"></div><div class="field full"><label>Clave pública anon / publishable</label><input name="anonKey" type="password" required autocomplete="off" placeholder="sb_publishable_… o clave anon JWT" value="${esc(cloudCfg.anonKey||'')}"><small class="help">No uses la clave service_role. La clave pública está protegida por las políticas RLS de la base de datos.</small></div></div><div class="form-actions"><button class="btn btn-primary">Guardar conexión Supabase</button></div></form><div class="divider"></div><form data-form="cloud-auth"><div class="form-grid"><div class="field"><label>Correo electrónico</label><input name="email" type="email" required autocomplete="email" placeholder="tu@email.com"></div><div class="field"><label>Contraseña</label><input name="password" type="password" required minlength="8" autocomplete="current-password" placeholder="Mínimo 8 caracteres"></div></div><div class="form-actions"><button class="btn btn-primary" name="mode" value="login">Iniciar sesión</button><button class="btn btn-ghost" name="mode" value="register">Crear cuenta</button></div></form><div class="cloud-status" id="cloudStatus"><span class="live-dot"></span> ${cloudReady?'Conexión configurada. Comprueba la sesión.':'Pendiente de configurar Supabase.'}</div><div class="form-actions"><button class="btn btn-primary" type="button" data-integration="cloud-download">↓ Descargar datos de la nube</button><button class="btn btn-ghost" type="button" data-integration="cloud-upload">↑ Subir datos de este dispositivo</button><button class="btn btn-ghost" type="button" data-integration="cloud-logout">Cerrar sesión</button><button class="btn btn-ghost" type="button" data-action="restore-local-backup">Restaurar copia local anterior</button></div><p class="help">Última sincronización: ${cloudLast?fmtDate(cloudLast.slice(0,10))+' · '+new Date(cloudLast).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'}):'Todavía no sincronizado'}. En un dispositivo nuevo, descarga primero la copia de la nube; en el primero, sube los datos actuales.</p></section>
 <section class="card integration-card">${cardHeader('Coach Emerito con IA','Respuestas generativas basadas en tu historial')}<p class="muted small-copy">La clave privada de Gemini se guarda solo en Vercel. El navegador usa un token de acceso independiente. Sin configurar el backend, el coach seguirá respondiendo en modo local con reglas y datos guardados.</p><form data-form="coach-settings"><div class="field"><label for="coachAccessToken">Token de acceso del coach</label><input id="coachAccessToken" name="coachAccessToken" type="password" autocomplete="off" value="${esc(state.preferences?.coachAccessToken||'')}" placeholder="Igual que COACH_ACCESS_TOKEN en Vercel"></div><div class="form-actions"><button class="btn btn-primary">Guardar token de acceso</button><button class="btn btn-ghost" type="button" data-integration="test-ai">Probar conexión IA</button></div></form><div class="cloud-status" id="aiStatus">Backend: pendiente de comprobar. Requiere GEMINI_API_KEY y COACH_ACCESS_TOKEN en Vercel.</div></section>
 <section class="card integration-card">${cardHeader('Vídeos reales de ejercicios','Demostraciones de YouTube integradas')}<p class="muted small-copy">La ficha de cada ejercicio puede buscar demostraciones reales y reproducirlas dentro de la aplicación. Para activar la búsqueda automática, añade YOUTUBE_API_KEY como variable de entorno en Vercel. La clave nunca se expone al navegador.</p><div class="notice info">YouTube Data API tiene una cuota diaria limitada para búsquedas. EMERITO cachea los resultados durante seis horas para reducir consultas.</div><a class="btn btn-ghost" href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener">Activar YouTube Data API ↗</a></section>
 <section class="card">${cardHeader('Instalación en iPhone','Añadir EMERITO a la pantalla de inicio')}<ol class="install-steps"><li>Publica la aplicación en una URL HTTPS.</li><li>Abre esa URL en Safari en el iPhone.</li><li>Pulsa Compartir → Añadir a pantalla de inicio.</li><li>Inicia sesión en la misma cuenta Supabase que utilizas en el ordenador.</li><li>Descarga la copia de la nube en el primer uso.</li></ol><span class="pill green">PWA adaptable · uso local y sincronización opcional</span></section></div>`;}
@@ -826,6 +880,12 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-action]');
 document.addEventListener('input',e=>{if(e.target.matches('[data-picker-search]')){const v=e.target.value,id=e.target.dataset.routine,sel=e.target.dataset.selected,tab=e.target.dataset.tab;clearTimeout(window.__pickerSearchDelay);window.__pickerSearchDelay=setTimeout(()=>openRoutineExercisePicker(id,sel,tab,v),250);}});
 document.addEventListener('submit',async e=>{const form=e.target.closest('form[data-form="picker-add"]');if(!form)return;e.preventDefault();const data=Object.fromEntries(new FormData(form).entries()),r=state.routines.find(x=>x.id===form.dataset.routine),ex=catalogExercises().find(x=>x.name===form.dataset.exercise);if(!r||!ex){toast('No se encontró la rutina o el ejercicio.');return;}r.exercises.push({name:ex.name,muscle:ex.muscle||'General',sets:number(data.sets,3),reps:data.reps||'8-12',rest:number(data.rest,90)});await persist();closeModal();routineDetailModal(r);toast(ex.name+' añadido a '+r.name+'.');});
 
+document.addEventListener('click',async e=>{
+  const backupButton=e.target.closest('[data-action="restore-local-backup"]');
+  if(!backupButton)return;
+  if(!confirm('Se sustituirán los datos actuales por la última copia local guardada antes de una descarga de nube. ¿Continuar?'))return;
+  try{await restoreLatestLocalBackup();}catch(error){toast(error.message||'No se pudo restaurar la copia local.');}
+});
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-action="exercise-note"]');if(!b)return;const ex=state.activeSession?.exercises?.[number(b.dataset.e)];if(!ex)return;const note=prompt('Nota para '+ex.name,ex.note||'');if(note===null)return;ex.note=note.trim();await persist();render();});
 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-action="play-exercise-video"]');if(!b)return;const box=b.closest('.exercise-video-demo'),v=box?.querySelector('video');if(!v)return;v.muted=true;v.setAttribute('playsinline','');if(!v.src){v.src=v.dataset.videoSrc;v.load();}v.play().then(()=>box.classList.remove('video-tap-to-play')).catch(()=>toast('No se pudo reproducir el vídeo. Comprueba la conexión.'));});
