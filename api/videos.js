@@ -37,7 +37,7 @@ module.exports = async function handler(req, res) {
   }
 
   const raw = typeof req.query?.q === 'string' ? req.query.q : '';
-  const query = raw.replace(/[\\u0000-\\u001f\\u007f]/g, ' ').replace(/\\s+/g, ' ').trim().slice(0, 100);
+  const query = raw.replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 100);
   if (query.length < 2) return res.status(400).json({ error: 'Introduce un ejercicio válido.' });
 
   const cacheKey = query.toLocaleLowerCase('es');
