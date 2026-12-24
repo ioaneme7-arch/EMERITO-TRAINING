@@ -25,7 +25,8 @@
   async function testAI(){
     setStatus('aiStatus','Comprobando conexión con el backend de IA…');
     try{
-      const token=window.EMERITO_GET_STATE?.()?.preferences?.coachAccessToken||'';
+      let session=null;try{session=await window.EMERITO_CLOUD?.session();}catch{}
+      const token=session?.access_token||window.EMERITO_GET_STATE?.()?.preferences?.coachAccessToken||'';
       const headers={'Content-Type':'application/json'};if(token)headers.Authorization='Bearer '+token;
       const r=await fetch('./api/coach',{method:'POST',headers,body:JSON.stringify({question:'Responde exactamente: conexión correcta.',context:{test:true}})});
       const data=await r.json().catch(()=>({}));
