@@ -15,7 +15,7 @@
         const result=await window.EMERITO_CLOUD.syncDown();toast('Datos descargados de la nube.');window.dispatchEvent(new Event('emerito-cloud-refresh'));
       } else if(action==='cloud-upload'){
         if(!confirm('Subir los datos actuales reemplazará la copia de tu cuenta en la nube. ¿Continuar?'))return;
-        await window.EMERITO_CLOUD.syncUp();toast('Datos locales subidos a la nube. La sincronización automática queda activada.');
+        await window.EMERITO_CLOUD.syncUp({force:true});toast('Datos locales subidos a la nube. La sincronización automática queda activada.');
       } else if(action==='cloud-logout'){
         await window.EMERITO_CLOUD.signOut();toast('Sesión cerrada. Los datos locales siguen en este dispositivo.');
       }
