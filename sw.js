@@ -1,4 +1,4 @@
-const CACHE = 'emerito-training-v21';
+const CACHE = 'emerito-training-v22';
 const REPDB_CACHE = 'emerito-repdb-exercises-v1';
 const ASSETS = [
   './','./index.html','./styles.css','./styles-v5.css','./app.js','./manifest.webmanifest','./icon.svg',
@@ -29,6 +29,14 @@ self.addEventListener('fetch', event => {
     return;
   }
   if (url.origin !== self.location.origin) return;
+  const refreshEveryVisit = ['/', '/index.html', '/styles.css', '/styles-v5.css', '/app.js', '/cloud.js', '/integrations.js', '/manifest.webmanifest'];
+  if (refreshEveryVisit.includes(url.pathname)) {
+    event.respondWith(fetch(request, {cache:'no-store'}).then(response => {
+      if (response && response.ok) caches.open(CACHE).then(cache => cache.put(request, response.clone()));
+      return response;
+    }).catch(() => caches.match(request).then(cached => cached || caches.match('./index.html'))));
+    return;
+  }
   event.respondWith(caches.match(request).then(cached => cached || fetch(request).then(response => {
     if (response && response.ok) { const copy = response.clone(); caches.open(CACHE).then(cache => cache.put(request, copy)); }
     return response;
