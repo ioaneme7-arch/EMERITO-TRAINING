@@ -12,6 +12,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="EMERITO" />
   <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles-v5.css" />
   <title>EMERITO TRAINING — Performance System</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -53,11 +54,11 @@
     </main>
   </div>
   <nav class="mobile-bottom-nav" id="mobileBottomNav" aria-label="Navegación principal">
-    <button data-page="inicio"><span>⌂</span><small>Inicio</small></button>
-    <button data-page="ejercicios"><span>▦</span><small>Ejercicios</small></button>
-    <button data-page="entrenar" class="mobile-nav-main"><span>＋</span><small>Entrenar</small></button>
-    <button data-page="rutinas"><span>▤</span><small>Rutinas</small></button>
-    <button data-page="progreso"><span>↗</span><small>Progreso</small></button>
+    <button data-page="inicio" aria-label="Inicio"><span>⌂</span><small>Inicio</small></button>
+    <button data-page="entrenar" aria-label="Entrenamiento"><span>◉</span><small>Entrenar</small></button>
+    <button data-page="asistente" class="mobile-nav-main" aria-label="Coach IA"><span>✳</span><small>Coach IA</small></button>
+    <button data-page="nutricion" aria-label="Nutrición"><span>◒</span><small>Nutrición</small></button>
+    <button data-page="progreso" aria-label="Progreso"><span>↗</span><small>Progreso</small></button>
   </nav>
   <div id="modalRoot"></div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
