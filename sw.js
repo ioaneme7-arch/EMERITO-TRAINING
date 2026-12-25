@@ -1,7 +1,7 @@
-const CACHE = 'emerito-training-v22';
+const CACHE = 'emerito-training-v23';
 const REPDB_CACHE = 'emerito-repdb-exercises-v1';
 const ASSETS = [
-  './','./index.html','./styles.css','./styles-v5.css','./app.js','./manifest.webmanifest','./icon.svg',
+  './','./index.html','./styles.css','./styles-v5.css','./styles-v6.css','./app.js','./manifest.webmanifest','./icon.svg',
   './icon-192.png','./icon-512.png','./apple-touch-icon.png','./cloud.js','./integrations.js'
 ];
 self.addEventListener('install', event => event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS)).then(() => self.skipWaiting())));
@@ -29,7 +29,7 @@ self.addEventListener('fetch', event => {
     return;
   }
   if (url.origin !== self.location.origin) return;
-  const refreshEveryVisit = ['/', '/index.html', '/styles.css', '/styles-v5.css', '/app.js', '/cloud.js', '/integrations.js', '/manifest.webmanifest'];
+  const refreshEveryVisit = ['/', '/index.html', '/styles.css', '/styles-v5.css','/styles-v6.css', '/app.js', '/cloud.js', '/integrations.js', '/manifest.webmanifest'];
   if (refreshEveryVisit.includes(url.pathname)) {
     event.respondWith(fetch(request, {cache:'no-store'}).then(response => {
       if (response && response.ok) caches.open(CACHE).then(cache => cache.put(request, response.clone()));
