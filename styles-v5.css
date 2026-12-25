@@ -398,3 +398,170 @@ img,video,iframe{max-width:100%}
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+
+/* V5.2 — HARD OVERRIDE: the legacy stylesheet contains !important orange rules.
+   This layer intentionally wins on every screen and replaces the old visual language. */
+:root{color-scheme:dark!important;--bg:#080808!important;--panel:#151515!important;--panel2:#1c1c1c!important;--line:#303030!important;--muted:#a1a1a1!important;--text:#f7f7f7!important;--red:#e32636!important;--red2:#a91d2a!important;--radius:14px!important}
+html,body{background:#080808!important;color:#f7f7f7!important;font-family:'DM Sans',system-ui,sans-serif!important}
+body{overflow-x:hidden!important}
+.app-shell,.main-content{background:#080808!important}
+.sidebar{background:#0d0d0d!important;border-right:1px solid #282828!important}
+.brand-mark,.avatar,.top-avatar{background:#e32636!important;box-shadow:none!important}
+.brand-copy strong{color:#fff!important}
+.side-label,.breadcrumb,.today-label{color:#858585!important}
+.nav-item{color:#aaa!important;border-radius:10px!important}
+.nav-item:hover,.nav-item.active{background:#251014!important;border-color:#57212b!important;color:#fff!important;box-shadow:inset 3px 0 #e32636!important}
+.nav-item.active .nav-icon{color:#ff6674!important}
+.topbar{background:#0b0b0bf2!important;border-color:#292929!important}
+.page-wrap{width:100%!important;max-width:1320px!important;margin:0 auto!important;padding:28px 32px 54px!important}
+.page-heading h1,.et-page-hero h1,.dash-head h1,.et-home-hero h1{font-family:'Barlow Condensed',Impact,sans-serif!important;color:#fff!important;letter-spacing:-.3px!important}
+.page-heading p,.et-page-hero p,.et-hero-desc{color:#a5a5a5!important}
+.btn,.et-outline-btn,.dash-primary{border-radius:9px!important;box-shadow:none!important}
+.btn-primary,.dash-primary{background:#e32636!important;border-color:#e32636!important;color:#fff!important}
+.btn-primary:hover,.dash-primary:hover{background:#f13a4a!important}
+.btn-ghost{background:#1b1b1b!important;border-color:#393939!important;color:#eee!important}
+.card,.stat-card,.routine-card,.et-panel,.et-next-session,.et-week-card,.et-history-card,.et-weight-card,
+.et-calorie-panel,.et-meals-panel,.dash-calories,.dash-panel,.dash-last-workouts,.dash-macro{
+ background:#151515!important;border:1px solid #303030!important;border-radius:14px!important;box-shadow:none!important
+}
+.stat-card,.dash-macro,.dash-panel,.dash-calories,.dash-last-workouts{color:#f5f5f5!important}
+.stat-value,.et-kpi>strong,.et-training-stats b,.dash-calorie-stat b,.dash-pr-row>b{color:#fff!important}
+.et-kpi-red>strong,.dash-kicker,.dash-flame,.macro-icon,.et-kicker i{color:#e32636!important}
+.et-kpi-grid,.et-training-stats{background:#141414!important;border-color:#303030!important}
+.et-kpi,.et-training-stats>div,.et-training-stats>button{border-color:#303030!important}
+.et-home-hero{background:#131313!important;border:1px solid #303030!important;border-radius:16px!important;overflow:hidden!important}
+.et-hero-copy{background:transparent!important}
+.et-hero-photo{filter:saturate(.75)!important}
+.et-home-hero h1 em,.et-page-hero h1 em{color:#e32636!important}
+.et-next-session{background:linear-gradient(120deg,#241014,#151515 60%)!important;border-color:#54232c!important}
+.et-progress-ring{background:conic-gradient(#e32636 var(--et-pct),#343434 0)!important}
+.et-progress-ring:before{background:#151515!important}
+.et-tag-red,.et-status-dot:before{background:#e32636!important}
+.et-routine-card,.routine-card-v2,.exercise-work-card,.hevy-exercise{background:#151515!important;border-color:#303030!important;border-radius:14px!important}
+.et-routine-image,.routine-cover{background:#f2f2f2!important}
+.et-routine-content,.routine-card-v2-body{background:#151515!important}
+.et-routine-category,.et-routine-number,.cover-index{background:#e32636!important;color:#fff!important}
+.dash-head{display:flex!important;align-items:center!important;justify-content:space-between!important;margin-bottom:18px!important}
+.dash-kicker{display:block!important;font-size:10px!important;font-weight:800!important;letter-spacing:2px!important;color:#e32636!important}
+.dash-head h1{font-size:clamp(34px,4vw,48px)!important;margin:5px 0!important;line-height:.95!important}
+.dash-head p{color:#999!important;font-size:11px!important}
+.dash-profile{width:42px!important;height:42px!important;border-radius:50%!important;background:#e32636!important;color:#fff!important;border:0!important}
+.dash-calories{padding:18px 20px!important}
+.dash-card-head,.dash-panel-head{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important}
+.dash-card-head>span,.dash-panel-head h2{color:#eee!important;font-size:11px!important;font-weight:800!important;letter-spacing:1px!important}
+.dash-card-head button,.dash-panel-head button{color:#e32636!important;background:transparent!important;border:0!important}
+.dash-calorie-body{display:grid!important;grid-template-columns:1fr 150px 1fr!important;align-items:center!important;gap:15px!important;padding:16px 0!important}
+.dash-calorie-stat b{display:block!important;font-size:clamp(21px,3vw,30px)!important;font-weight:800!important}
+.dash-calorie-stat span{font-size:10px!important;color:#999!important}
+.dash-right{text-align:right!important}
+.dash-calorie-ring{width:142px!important;height:142px!important;border-radius:50%!important;display:grid!important;place-items:center!important;background:conic-gradient(#e32636 var(--dash-pct),#353535 0)!important;position:relative!important}
+.dash-calorie-ring:before{content:''!important;display:block!important;position:absolute!important;inset:9px!important;border-radius:50%!important;background:#151515!important}
+.dash-calorie-ring>div{position:relative!important;z-index:1!important;display:flex!important;align-items:center!important;justify-content:center!important;flex-direction:column!important;width:auto!important;height:auto!important}
+.dash-calorie-ring>div b{font-size:24px!important}
+.dash-calorie-ring>div span{font-size:9px!important;color:#aaa!important}
+.dash-macros{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important;margin:12px 0 18px!important}
+.dash-macro{padding:14px!important}
+.dash-macro>div:first-child{display:flex!important;align-items:center!important;gap:8px!important;margin-bottom:12px!important}
+.dash-macro>div:first-child b{font-size:9px!important;color:#aaa!important;letter-spacing:1px!important}
+.dash-macro>strong{font-size:18px!important;color:#fff!important}
+.dash-macro>strong small{color:#888!important;font-size:10px!important}
+.dash-macro-track{height:5px!important;background:#333!important;border-radius:99px!important;margin-top:12px!important;overflow:hidden!important}
+.dash-macro-track i{height:100%!important;border-radius:99px!important;background:#e32636!important}
+.dash-macro-track .protein-fill,.dash-macro-track .fat-fill,.dash-macro-track .carb-fill{background:#e32636!important}
+.dash-panel{padding:16px 18px!important;margin-bottom:12px!important}
+.dash-pr-row{display:flex!important;justify-content:space-between!important;align-items:center!important;padding:12px 0!important;border-bottom:1px solid #303030!important}
+.dash-pr-row strong{font-size:12px!important;color:#fff!important}
+.dash-pr-row small{display:block!important;color:#888!important;font-size:9px!important;margin-top:4px!important}
+.dash-pr-row>b{font-size:22px!important}
+.dash-strength .dash-panel-head small{color:#888!important;font-size:9px!important;letter-spacing:1px!important}
+.dash-chart{width:100%!important;height:120px!important;overflow:visible!important}
+.dash-chart line{stroke:#333!important;stroke-dasharray:3 4!important}
+.dash-chart polyline{fill:none!important;stroke:#e32636!important;stroke-width:3!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+.dash-chart circle{fill:#e32636!important}
+.dash-chart-foot{display:flex!important;justify-content:space-between!important;color:#888!important;font-size:9px!important}
+.dash-chart-foot b{color:#fff!important;font-size:14px!important}
+.dash-bottom-grid{display:grid!important;grid-template-columns:1fr 1fr!important;gap:12px!important}
+.dash-week-bars{display:flex!important;align-items:end!important;justify-content:space-around!important;height:80px!important;margin:15px 0 8px!important}
+.dash-week-bars>div{display:flex!important;flex-direction:column!important;align-items:center!important;gap:7px!important;height:100%!important;justify-content:end!important}
+.dash-week-bars i{display:block!important;width:22px!important;height:45px!important;max-height:70px!important;background:#333!important;border-radius:5px!important}
+.dash-week-bars i.done{background:#e32636!important}
+.dash-week-bars small,.dash-week>p{color:#999!important;font-size:9px!important}
+.dash-next>strong{display:block!important;color:#fff!important;font-size:15px!important;margin:12px 0 5px!important}
+.dash-next>p{color:#999!important;font-size:10px!important}
+.dash-primary{width:100%!important;display:flex!important;justify-content:space-between!important;align-items:center!important;padding:13px!important;font-size:10px!important}
+.dash-last-workouts{padding:16px 18px!important}
+.dash-coach-link{background:#171010!important;border:1px solid #492027!important;border-left:3px solid #e32636!important;border-radius:12px!important;padding:16px!important}
+.dash-coach-link span{color:#e32636!important}
+.dash-empty{padding:18px 0!important;color:#888!important;font-size:10px!important;line-height:1.6!important}
+.field input,.field select,.field textarea,.inline-input,.modal input,.modal select,.modal textarea,.hevy-set-row input{background:#0d0d0d!important;color:#fff!important;border:1px solid #3a3a3a!important;border-radius:9px!important}
+.field input:focus,.field select:focus,.field textarea:focus,.inline-input:focus,.hevy-set-row input:focus{border-color:#e32636!important;box-shadow:0 0 0 3px #e3263622!important}
+.modal-backdrop{background:#000c!important;backdrop-filter:blur(8px)!important}
+.modal{background:#151515!important;border:1px solid #383838!important;color:#fff!important}
+.form-actions{background:#151515!important}
+.mobile-bottom-nav{background:#101010f5!important;border-top:1px solid #303030!important;backdrop-filter:blur(18px)!important}
+.mobile-bottom-nav button{color:#888!important}
+.mobile-bottom-nav button.active{color:#ff5969!important;background:#261116!important}
+.mobile-bottom-nav button span svg{stroke:currentColor!important}
+.mobile-bottom-nav button small{color:inherit!important}
+.toast{background:#1b1b1b!important;border:1px solid #444!important;color:#fff!important}
+a{color:inherit}
+@media(min-width:761px){
+ .mobile-bottom-nav{display:none!important}
+ .main-content{margin-left:248px!important}
+ .page-wrap{padding:30px 34px 52px!important}
+}
+@media(max-width:760px){
+ .app-shell{display:block!important}
+ .sidebar{display:none!important}
+ .main-content{margin-left:0!important;width:100%!important;min-width:0!important}
+ .topbar{height:calc(54px + env(safe-area-inset-top))!important;padding:env(safe-area-inset-top) 13px 0!important;position:sticky!important;top:0!important;z-index:60!important}
+ .breadcrumb span{font-size:9px!important}
+ .breadcrumb strong{font-size:11px!important}
+ .page-wrap{padding:16px 13px calc(88px + env(safe-area-inset-bottom))!important;width:100%!important}
+ .dash-head h1{font-size:34px!important}
+ .dash-calories{padding:14px!important}
+ .dash-calorie-body{grid-template-columns:minmax(0,1fr) 108px minmax(0,1fr)!important;gap:5px!important}
+ .dash-calorie-ring{width:108px!important;height:108px!important}
+ .dash-calorie-ring>div b{font-size:19px!important}
+ .dash-calorie-stat b{font-size:clamp(16px,5vw,21px)!important}
+ .dash-calorie-stat span{font-size:9px!important}
+ .dash-macros{gap:7px!important}
+ .dash-macro{padding:11px 8px!important;min-width:0!important}
+ .dash-macro>div:first-child{gap:5px!important}
+ .dash-macro>div:first-child b{font-size:8px!important}
+ .dash-macro>strong{font-size:14px!important}
+ .dash-macro>strong small{font-size:8px!important}
+ .dash-bottom-grid{grid-template-columns:1fr!important}
+ .dash-panel{padding:14px!important}
+ .dash-week-bars i{width:23px!important;height:45px!important}
+ .et-home-hero{grid-template-columns:1fr!important}
+ .et-hero-copy{min-height:270px!important;padding:22px 18px!important}
+ .et-hero-photo{position:absolute!important;right:0!important;top:0!important;bottom:0!important;width:55%!important;opacity:.2!important}
+ .et-page-hero{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:16px!important}
+ .et-page-hero>.btn{width:100%!important}
+ .et-training-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .et-routine-grid{grid-template-columns:1fr!important}
+ .et-routine-image{height:175px!important}
+ .et-coach-layout,.et-progress-grid,.et-nutrition-layout{grid-template-columns:1fr!important}
+ .hevy-set-head,.hevy-set-row{grid-template-columns:23px minmax(30px,.7fr) minmax(43px,1fr) minmax(43px,1fr) 36px!important;gap:4px!important}
+ .hevy-set-row input{min-height:43px!important;font-size:16px!important;padding:6px 3px!important}
+ .hevy-check{min-width:36px!important;min-height:42px!important}
+ .mobile-bottom-nav{display:flex!important;position:fixed!important;left:0!important;right:0!important;bottom:0!important;z-index:90!important;min-height:64px!important;padding:6px 6px calc(6px + env(safe-area-inset-bottom))!important;justify-content:space-around!important}
+ .mobile-bottom-nav button{flex:1!important;min-width:0!important;min-height:48px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;background:transparent!important;border:0!important;border-radius:9px!important}
+ .mobile-bottom-nav button.active{background:#251014!important}
+ .mobile-bottom-nav button span svg{width:21px!important;height:21px!important}
+ .mobile-bottom-nav button small{font-size:8px!important}
+ .modal-backdrop{align-items:flex-end!important;padding:0!important}
+ .modal{width:100%!important;max-height:90dvh!important;border-radius:18px 18px 0 0!important;padding:18px 14px calc(18px + env(safe-area-inset-bottom))!important;overflow-y:auto!important}
+ .form-actions{position:sticky!important;bottom:calc(-18px - env(safe-area-inset-bottom))!important;padding:12px 0!important}
+ .app-footer{display:none!important}
+}
+@media(max-width:360px){
+ .page-wrap{padding-left:10px!important;padding-right:10px!important}
+ .dash-calorie-body{grid-template-columns:minmax(0,1fr) 96px minmax(0,1fr)!important}
+ .dash-calorie-ring{width:96px!important;height:96px!important}
+ .dash-calorie-stat b{font-size:15px!important}
+ .dash-macro{padding:9px 5px!important}
+ .dash-macro>strong{font-size:12px!important}
+}
