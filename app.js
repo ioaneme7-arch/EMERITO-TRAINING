@@ -147,20 +147,40 @@ function render(){
   if(currentPage==='entrenar' && state.activeSession){sessionClock=setInterval(()=>{const el=$('#sessionElapsed');if(el){const seconds=Math.max(0,Math.floor((Date.now()-state.activeSession.startedAtMs)/1000));el.textContent=fmtDuration(seconds);}},1000);}
 }
 function renderHome(){
-  const latest=getLatestWeight(),week=sessionsThisWeek(),target=number(state.profile.daysPerWeek,4),pct=Math.min(100,Math.round(week/target*100));
+  const latest=getLatestWeight(),week=sessionsThisWeek(),target=Math.max(1,number(state.profile.daysPerWeek,4)),pct=Math.min(100,Math.round(week/target*100));
   const logs=[...state.weightLogs].sort((a,b)=>a.date.localeCompare(b.date)).slice(-8);
-  const next=state.routines[0];const recent=[...state.workouts].sort((a,b)=>b.startedAt.localeCompare(a.startedAt)).slice(0,4);
-  const recovery=state.recoveryLogs.at(-1);const readiness=recovery?`Sueño ${recovery.sleep} h · fatiga ${recovery.fatigue}/10`:'Aún no hay registro de recuperación';
-  return `${pageHeading('TU ESPACIO DE RENDIMIENTO',`Hola, ${esc(state.profile.name||'Emerito')}`,`Tu objetivo: ${esc(state.profile.goal)}<br>Hoy es ${new Date().toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'})}.` ,`<button class="btn btn-primary" data-action="start-choose">＋ Iniciar entrenamiento</button>`)}
-  <div class="grid stats-grid">${stat('Peso actual',`${round(latest,1)} kg`,state.weightLogs.length?`Último registro · ${fmtDate([...state.weightLogs].sort((a,b)=>a.date.localeCompare(b.date)).at(-1).date)}`:'Peso de referencia del perfil','↘')}${stat('Sesiones esta semana',`${week}/${target}`,`${pct}% del objetivo semanal`,'◉',week>=target)}${stat('Calorías registradas hoy',`${state.nutrition.entries.filter(x=>x.date===todayISO()).reduce((a,x)=>a+number(x.calories),0)} kcal`,'Suma de alimentos anotados hoy','◒')}${stat('Recuperación',recovery?`${recovery.sleep} h`:'—',recovery?`Fatiga ${recovery.fatigue}/10 · ${recovery.quality}/5`:'Registra cómo te encuentras','◌') }</div>
-  <div class="grid dashboard-grid">
-    <section class="card">${cardHeader('Evolución del peso','Tus mediciones registradas',`<button class="btn btn-small btn-ghost" data-page="progreso">Ver progreso ↗</button>`)}${chartSVG(logs,{key:'weight',unit:' kg'})}<div class="divider"></div><div class="list-row"><div class="list-main"><span class="list-icon">◎</span><div><strong>Objetivo semanal</strong><small>${week} de ${target} sesiones registradas</small></div></div><strong>${pct}%</strong></div><div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div></section>
-    <section class="card">${cardHeader('Accesos rápidos','Registra lo importante sin perder tiempo')}<div class="quick-actions"><button class="quick-action" data-page="progreso"><span class="qa-icon">↘</span><span><strong>Registrar peso</strong><small>Control corporal</small></span></button><button class="quick-action" data-page="recuperacion"><span class="qa-icon">◌</span><span><strong>Recuperación</strong><small>Sueño y fatiga</small></span></button><button class="quick-action" data-page="nutricion"><span class="qa-icon">◒</span><span><strong>Comida</strong><small>Macros e hidratación</small></span></button><button class="quick-action" data-page="bombero"><span class="qa-icon">⌁</span><span><strong>Pruebas físicas</strong><small>Marcas y objetivos</small></span></button></div><div class="divider"></div>${cardHeader('Siguiente paso','Una recomendación para hoy')}<div class="next-workout"><div class="workout-day">${week+1}</div><div><strong>${esc(next?.name||'Crea tu primera rutina')}</strong><small>${esc(state.profile.workSchedule)}</small></div></div></section>
-    <section class="card">${cardHeader('Últimas sesiones','Tu actividad reciente',`<button class="btn btn-small btn-ghost" data-page="entrenar">Ver todas</button>`)}${recent.length?`<div class="list">${recent.map(w=>{const st=calculateWorkoutStats(w);return `<div class="list-row"><div class="list-main"><span class="list-icon">◉</span><div><strong>${esc(w.name)}</strong><small>${fmtDate(w.date)} · ${w.duration?fmtDuration(w.duration):'Duración no registrada'}</small></div></div><div class="list-value">${st.sets} series</div></div>`}).join('')}</div>`:empty('Todavía no hay sesiones guardadas','Empieza una sesión y registra las series para crear tu historial.')} </section>
-    <section class="card">${cardHeader('Tu enfoque','Objetivo y disponibilidad')}<div class="list"><div class="list-row"><div class="list-main"><span class="list-icon">◎</span><div><strong>Objetivo principal</strong><small>${esc(state.profile.goal)}</small></div></div></div><div class="list-row"><div class="list-main"><span class="list-icon">◷</span><div><strong>Horario disponible</strong><small>${esc(state.profile.workSchedule)}</small></div></div></div><div class="list-row"><div class="list-main"><span class="list-icon">↗</span><div><strong>Último estado de recuperación</strong><small>${esc(readiness)}</small></div></div></div></div><div class="divider"></div><button class="btn btn-ghost" data-page="asistente">Consultar recomendaciones →</button></section>
-  </div>`;
+  const next=state.routines[0],recent=[...state.workouts].sort((a,b)=>b.startedAt.localeCompare(a.startedAt)).slice(0,3);
+  const recovery=state.recoveryLogs.at(-1),today=new Date().toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'});
+  const calories=state.nutrition.entries.filter(x=>x.date===todayISO()).reduce((sum,x)=>sum+number(x.calories),0);
+  return `
+  <section class="v5-welcome">
+    <div class="v5-welcome-copy"><span class="v5-kicker"><i></i> PERFORMANCE SYSTEM / 05</span><p class="v5-date">${today}</p>
+      <h1>HOLA, <em>${esc(state.profile.name||'EMERITO')}</em></h1>
+      <p class="v5-welcome-sub">El trabajo de hoy construye el rendimiento de mañana.</p>
+      <div class="v5-welcome-actions"><button class="btn btn-primary v5-cta" data-action="start-choose">INICIAR ENTRENAMIENTO <b>↗</b></button><button class="v5-text-action" data-page="asistente">HABLAR CON COACH IA <span>→</span></button></div>
+    </div>
+    <div class="v5-welcome-art" aria-label="Atleta entrenando"><div class="v5-art-label">TRAIN HARD<br>TRACK SMART</div><div class="v5-art-index">ET / 2026</div></div>
+    <div class="v5-vertical-word">DISCIPLINE · CONSISTENCY · PROGRESS</div>
+  </section>
+  <section class="v5-section-head"><div><span class="v5-kicker">01 / TU SEMANA</span><h2>RESUMEN DE RENDIMIENTO</h2></div><span class="v5-section-note">DATOS REGISTRADOS</span></section>
+  <section class="v5-metric-ribbon">
+    <article class="v5-metric"><span>PESO ACTUAL</span><strong>${round(latest,1)}<small> kg</small></strong><p>${state.weightLogs.length?'Última medición':'Peso de referencia'}</p></article>
+    <article class="v5-metric v5-metric-featured"><span>SESIONES / SEMANA</span><strong>${week}<small> / ${target}</small></strong><div class="v5-mini-track"><i style="width:${pct}%"></i></div><p>${pct}% del objetivo semanal</p></article>
+    <article class="v5-metric"><span>CALORÍAS DE HOY</span><strong>${calories.toLocaleString('es-ES')}<small> kcal</small></strong><p>Alimentos registrados</p></article>
+    <article class="v5-metric"><span>RECUPERACIÓN</span><strong>${recovery?`${recovery.sleep}<small> h</small>`:'—'}</strong><p>${recovery?`Fatiga ${recovery.fatigue}/10`:'Sin registro reciente'}</p></article>
+  </section>
+  <section class="v5-home-grid">
+    <article class="v5-feature-panel">
+      <div class="v5-panel-top"><span class="v5-kicker">02 / SIGUIENTE SESIÓN</span><span class="v5-live-dot">READY TO TRAIN</span></div>
+      <div class="v5-feature-content"><div><p class="v5-overline">PLAN DE ENTRENAMIENTO</p><h2>${esc(next?.name||'CREA TU PRIMERA RUTINA')}</h2><p>${esc(next?.description||'Diseña una sesión adaptada a tus objetivos.')}</p><div class="v5-feature-meta"><span>${next?next.exercises.length+' EJERCICIOS':'SIN RUTINA'}</span><span>${esc(next?.category||'PERSONALIZADO')}</span></div><button class="btn btn-primary" data-action="${next?'start-routine':'new-routine'}" ${next?`data-id="${esc(next.id)}"`:''}>${next?'EMPEZAR SESIÓN':'CREAR RUTINA'} <b>↗</b></button></div><div class="v5-feature-number">01<span> / TODAY</span></div></div>
+      <div class="v5-feature-bottom"><span>FOCUS ON PROGRESS</span><span>EMERITO TRAINING®</span></div>
+    </article>
+    <article class="v5-consistency-panel"><span class="v5-kicker">03 / CONSISTENCIA</span><div class="v5-ring" style="--v5-progress:${pct*3.6}deg"><div><strong>${pct}<small>%</small></strong><span>OBJETIVO</span></div></div><h3>${week>=target?'OBJETIVO COMPLETADO':'SIGUE CON EL PLAN'}</h3><p>${week} de ${target} sesiones registradas esta semana.</p><button class="v5-outline-action" data-page="progreso">VER MI EVOLUCIÓN <span>→</span></button></article>
+    <article class="v5-history-panel"><div class="v5-panel-top"><div><span class="v5-kicker">04 / HISTORIAL</span><h3>ÚLTIMAS SESIONES</h3></div><button class="v5-arrow-link" data-page="entrenar">VER TODO ↗</button></div>${recent.length?recent.map(w=>{const st=calculateWorkoutStats(w);return `<div class="v5-history-row"><span class="v5-history-mark">0${recent.indexOf(w)+1}</span><div><strong>${esc(w.name)}</strong><small>${fmtDate(w.date)} · ${w.duration?fmtDuration(w.duration):'Duración no registrada'}</small></div><b>${st.sets}<small> SERIES</small></b></div>`}).join(''):`<div class="v5-empty-history"><span>—</span><p>TU HISTORIAL EMPIEZA CON LA PRIMERA SESIÓN.</p><button class="v5-text-action" data-action="start-choose">INICIAR AHORA →</button></div>`}</article>
+    <article class="v5-weight-panel"><div class="v5-panel-top"><div><span class="v5-kicker">05 / COMPOSICIÓN CORPORAL</span><h3>EVOLUCIÓN DEL PESO</h3></div><button class="v5-arrow-link" data-page="progreso">DETALLES ↗</button></div>${chartSVG(logs,{key:'weight',unit:' kg'})}<button class="v5-text-action" data-action="add-weight">+ REGISTRAR NUEVA MEDICIÓN</button></article>
+  </section>
+  <section class="v5-bottom-strip"><span>YOUR GOAL</span><strong>${esc(state.profile.goal||'MEJORAR MI RENDIMIENTO')}</strong><button data-page="asistente">CONSULTAR AL COACH IA ↗</button></section>`;
 }
-
 function renderTrain(){
   if(state.activeSession)return renderActiveSession();
   const routines=state.routines;
