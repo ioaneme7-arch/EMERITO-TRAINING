@@ -334,3 +334,55 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
  .v5-bottom-strip{gap:8px;flex-wrap:wrap}
  .v5-bottom-strip>button{width:100%;margin:5px 0 0;text-align:left}
 }
+
+
+/* Training section: redesigned program library */
+.v5-page-intro{display:flex;align-items:end;justify-content:space-between;gap:18px;padding:12px 0 25px;border-bottom:1px solid #2b2b2b;margin-bottom:20px}
+.v5-page-intro h1{font-family:'Barlow Condensed',sans-serif;font-size:clamp(42px,6vw,65px);line-height:.9;margin:9px 0;text-transform:uppercase}
+.v5-page-intro h1 span{color:var(--red)}
+.v5-page-intro p{margin:0;color:#888;font-size:11px}
+.v5-training-overview{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:#121212;border:1px solid #2b2b2b;margin-bottom:28px}
+.v5-training-overview>div{padding:16px;border-right:1px solid #2b2b2b;display:flex;flex-direction:column;gap:9px}
+.v5-training-overview>div:last-child{border:0}
+.v5-training-overview span{color:#858585;font-size:8px;letter-spacing:1.3px;font-weight:800}
+.v5-training-overview strong{font-family:'Barlow Condensed',sans-serif;font-size:32px}
+.v5-training-overview strong small{font-family:'DM Sans',sans-serif;color:#888;font-size:9px}
+.v5-training-library button{align-self:flex-start;border:0;background:none;color:var(--red);font-size:10px;font-weight:800;padding:0}
+.v5-routine-heading{display:flex;justify-content:space-between;align-items:end;margin-bottom:13px}
+.v5-routine-heading h2{font-family:'Barlow Condensed',sans-serif;font-size:29px;margin:6px 0 0}
+.v5-training-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.v5-routine-card{padding:0!important;overflow:hidden;background:#121212!important;border:1px solid #303030!important;border-radius:3px!important}
+.v5-routine-card-top{display:flex;justify-content:space-between;padding:12px 15px;color:#888;font-size:8px;letter-spacing:1.1px}
+.v5-routine-art{height:110px;position:relative;display:flex;align-items:end;padding:14px 17px;background:linear-gradient(110deg,#261316,#121212 70%);overflow:hidden}
+.v5-routine-art:after{content:"";position:absolute;width:170px;height:170px;right:25px;top:-85px;border:1px solid #ffffff17;border-radius:50%;box-shadow:0 0 0 18px #ffffff08,0 0 0 38px #ffffff05}
+.v5-routine-art>span{position:relative;z-index:1;color:#d9bfc2;font-size:8px;letter-spacing:2px}
+.v5-routine-art>b{position:absolute;right:15px;bottom:-12px;font-family:'Barlow Condensed',sans-serif;font-size:94px;color:#ffffff0b}
+.v5-routine-art-1{background:linear-gradient(110deg,#171d22,#111)}
+.v5-routine-art-2{background:linear-gradient(110deg,#211b14,#111)}
+.v5-routine-art-3{background:linear-gradient(110deg,#19151f,#111)}
+.v5-routine-body{padding:17px}
+.v5-routine-body h3{font-family:'Barlow Condensed',sans-serif;font-size:28px;margin:0;text-transform:uppercase}
+.v5-routine-body>p{min-height:28px;color:#888;font-size:10px;line-height:1.5;margin:5px 0 12px}
+.v5-routine-tags{display:flex;gap:7px;flex-wrap:wrap}
+.v5-routine-tags span{padding:6px 8px;background:#202020;color:#aaa;font-size:8px;letter-spacing:.7px}
+.v5-routine-last{padding:12px 0;border-bottom:1px solid #2c2c2c;color:#777;font-size:8px;letter-spacing:.8px}
+.v5-routine-actions{display:flex;gap:8px;padding-top:13px}
+.v5-routine-actions .btn{flex:1}
+.v5-no-routines{padding:40px 25px;background:linear-gradient(110deg,#211215,#121212 70%);border:1px solid #48232a}
+.v5-no-routines>span{color:#e77b85;font-size:9px;letter-spacing:2px}
+.v5-no-routines h2{font-family:'Barlow Condensed',sans-serif;font-size:43px;line-height:.9}
+.v5-no-routines p{color:#aaa;font-size:11px}
+.v5-library-banner{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-top:18px;padding:19px;background:#141414;border:1px solid #2b2b2b}
+.v5-library-banner h3{font-family:'Barlow Condensed',sans-serif;font-size:22px;margin:6px 0}
+.v5-library-banner p{color:#888;font-size:10px;margin:0}
+@media(max-width:760px){
+ .v5-page-intro{align-items:flex-start;flex-direction:column}
+ .v5-page-intro h1{font-size:48px}
+ .v5-training-overview{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .v5-training-overview>div:nth-child(2){border-right:0}
+ .v5-training-overview>div:nth-child(-n+2){border-bottom:1px solid #2b2b2b}
+ .v5-routine-heading{align-items:flex-start;flex-direction:column;gap:10px}
+ .v5-training-grid{grid-template-columns:1fr}
+ .v5-routine-art{height:92px}
+ .v5-library-banner{align-items:flex-start;flex-direction:column}
+}
