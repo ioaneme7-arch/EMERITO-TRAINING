@@ -212,3 +212,8 @@ html,body,.app-shell,.main-content{background:#090909;color:#f4f4f4}
  .dash-panel-head h2{font-size:13px}
 }
 @media(max-width:370px){.dash-calorie-ring{width:98px}.dash-calorie-stat b{font-size:14px}.dash-macro>strong{font-size:11px}}
+
+.mobile-bottom-nav button span{display:grid;place-items:center}
+.mobile-bottom-nav button span svg{display:block;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.mobile-bottom-nav button.mobile-nav-main span{width:35px;height:35px}
+.mobile-bottom-nav button.mobile-nav-main span svg{width:20px;height:20px}
