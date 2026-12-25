@@ -217,3 +217,184 @@ html,body,.app-shell,.main-content{background:#090909;color:#f4f4f4}
 .mobile-bottom-nav button span svg{display:block;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .mobile-bottom-nav button.mobile-nav-main span{width:35px;height:35px}
 .mobile-bottom-nav button.mobile-nav-main span svg{width:20px;height:20px}
+
+
+/* V5.1 — final visual system: consistent surfaces, readable hierarchy and iPhone ergonomics */
+:root{
+ --bg:#090909;--panel:#171717;--panel-raised:#1d1d1d;--line:#303030;
+ --text:#f5f5f5;--muted:#a0a0a0;--red:#e32636;--red-deep:#b91e2c;
+ --radius:13px;--safe-bottom:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+button,input,select,textarea{font:inherit}
+button{touch-action:manipulation}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{
+ outline:2px solid #f15b68;outline-offset:3px
+}
+::selection{background:#e3263650;color:#fff}
+.page-wrap{max-width:1240px;padding-top:25px}
+.page-heading,.et-page-hero,.dash-head{animation:et-enter .28s ease both}
+@keyframes et-enter{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+.card,.stat-card,.routine-card,.et-panel,.et-next-session,.et-week-card,.et-history-card,.et-weight-card,
+.et-calorie-panel,.et-meals-panel,.dash-calories,.dash-panel,.dash-last-workouts,.dash-macro{
+ border:1px solid var(--line);border-radius:var(--radius);background:var(--panel)
+}
+.card,.et-panel,.et-calorie-panel,.et-meals-panel{padding:18px}
+.btn{min-height:42px;padding:0 15px;font-size:10px;font-weight:800;letter-spacing:.45px;transition:background .16s,border-color .16s,transform .16s}
+.btn:active,.mobile-bottom-nav button:active{transform:scale(.98)}
+.btn-primary{background:var(--red);border-color:var(--red);color:#fff}
+.btn-primary:hover{background:#f03345;border-color:#f03345}
+.btn-ghost{background:#1b1b1b;border-color:#393939;color:#eee}
+.btn-danger{background:#321217;border-color:#69232e;color:#ff9eaa}
+.page-heading h1,.et-page-hero h1{letter-spacing:-.3px}
+.page-heading p,.et-page-hero p{line-height:1.65}
+.eyebrow,.et-kicker{letter-spacing:1.65px}
+.stat-card,.metric-box,.routine-card-v2,.exercise-work-card{border-radius:12px}
+.field input,.field select,.field textarea,.inline-input,.set-row input,
+.hevy-set-row input,.et-coach-form input{
+ min-height:44px;background:#0e0e0e;border:1px solid #3a3a3a;color:#f5f5f5;border-radius:9px
+}
+.field input:focus,.field select:focus,.field textarea:focus,.inline-input:focus,
+.set-row input:focus,.hevy-set-row input:focus{border-color:var(--red);box-shadow:0 0 0 3px #e326361c}
+.data-table th{position:sticky;top:0;z-index:1}
+.table-wrap,.et-table-wrap{max-width:100%;overscroll-behavior-x:contain}
+.chart-wrap{max-width:100%;overflow:hidden}
+.chart-wrap svg{width:100%;height:auto;min-height:145px}
+.modal-backdrop{z-index:100}
+.modal{border-radius:16px;max-height:min(88dvh,850px);overscroll-behavior:contain}
+.modal-head{position:sticky;top:-22px;z-index:3;background:#14171b;padding:4px 0 12px}
+.toast{z-index:120;max-width:calc(100vw - 28px);text-align:center}
+.sidebar{overscroll-behavior:contain}
+.main-nav .nav-item{min-height:43px}
+.profile-mini{padding-top:16px}
+.mobile-bottom-nav{isolation:isolate}
+.mobile-bottom-nav button{min-height:48px}
+.mobile-bottom-nav button small{font-size:9px;letter-spacing:.15px}
+.mobile-bottom-nav button.active{color:var(--red);background:#251014}
+.mobile-bottom-nav button.active span{color:var(--red)}
+.dash-calorie-ring{position:relative}
+.dash-calorie-ring:before{display:none}
+.dash-calorie-ring>div{width:calc(100% - 13px);height:calc(100% - 13px)}
+.dash-pr-row:last-child,.et-history-row:last-child{border-bottom:0}
+.dash-panel-head button,.dash-card-head button,.v5-arrow-link{min-height:34px;padding:7px 4px;cursor:pointer}
+.dash-primary{min-height:42px;cursor:pointer}
+.dash-week-bars i{min-height:5px}
+.dash-week-bars i.done{background:var(--red)}
+.et-routine-card,.routine-card-v2{overflow:hidden;transition:border-color .18s,transform .18s}
+.et-routine-card:hover,.routine-card-v2:hover{border-color:#5b3438;transform:translateY(-2px)}
+.et-routine-image,.routine-cover{background:#f1f1f1}
+.et-routine-image img,.routine-cover img{object-fit:contain}
+.et-routine-content{background:#171717}
+.exercise-work-card,.hevy-exercise{border:1px solid #303030;border-radius:12px;background:#171717}
+.hevy-exercise{padding:14px}
+.hevy-set-row{grid-template-columns:30px minmax(40px,.8fr) minmax(58px,1fr) minmax(58px,1fr) 42px;gap:7px}
+.hevy-set-row input{width:100%;min-width:0;padding:8px 5px;text-align:center}
+.hevy-check{min-width:40px;min-height:40px;border-radius:9px}
+.hevy-tool,.hevy-add-set,.hevy-add-exercise{min-height:40px}
+.exercise-video-results,.video-result-list{max-width:100%;overflow-x:hidden}
+.video-player-wrap{position:relative;width:100%;aspect-ratio:16/9}
+.video-player-wrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+img,video,iframe{max-width:100%}
+.app-footer{color:#777;border-color:#292929}
+@media(min-width:761px){
+ .mobile-bottom-nav{display:none!important}
+ .main-content{min-width:0}
+ .page-wrap{padding-left:clamp(22px,3vw,42px);padding-right:clamp(22px,3vw,42px)}
+}
+@media(max-width:760px){
+ html,body{overflow-x:clip;width:100%;min-height:100%;-webkit-text-size-adjust:100%}
+ body{padding-bottom:0}
+ .main-content{min-width:0;width:100%}
+ .topbar{position:sticky;top:0;z-index:60;backdrop-filter:blur(18px)}
+ .page-wrap{padding:15px 12px calc(88px + var(--safe-bottom));width:100%;max-width:none}
+ .page-heading h1{font-size:36px}
+ .page-heading p{max-width:100%;line-height:1.55}
+ .heading-actions{display:flex;width:100%;gap:8px}
+ .heading-actions>.btn{flex:1}
+ .dash-head h1{font-size:26px}
+ .dash-profile{width:39px;height:39px;flex:0 0 39px}
+ .dash-calories,.dash-panel,.dash-last-workouts{padding:13px}
+ .dash-calorie-body{grid-template-columns:minmax(0,1fr) minmax(92px,112px) minmax(0,1fr)}
+ .dash-calorie-ring{width:100%;max-width:112px}
+ .dash-calorie-stat b{font-size:clamp(13px,4vw,17px)}
+ .dash-macros{gap:6px}
+ .dash-macro{padding:10px 7px;min-width:0}
+ .dash-macro>strong{font-size:clamp(10px,3.3vw,13px)}
+ .dash-macro>strong small{font-size:9px}
+ .dash-macro>div:first-child b{font-size:clamp(7px,2.4vw,9px)}
+ .dash-bottom-grid{grid-template-columns:1fr}
+ .dash-week-bars{height:64px}
+ .dash-week-bars i{width:21px}
+ .dash-pr-row{gap:8px}
+ .dash-pr-row strong{font-size:11px}
+ .dash-chart{height:110px}
+ .et-home-hero{min-height:0}
+ .et-hero-copy{min-height:280px;padding:22px 16px}
+ .et-home-hero h1{font-size:clamp(48px,13vw,60px)}
+ .et-hero-photo{width:52%;opacity:.28}
+ .et-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .et-kpi{padding:12px 10px}
+ .et-kpi>strong{font-size:31px}
+ .et-dashboard-grid,.et-progress-grid,.et-nutrition-layout,.et-coach-layout{grid-template-columns:minmax(0,1fr)}
+ .et-next-body{grid-template-columns:minmax(0,1fr)}
+ .et-routine-grid{grid-template-columns:minmax(0,1fr)}
+ .et-routine-image{height:170px}
+ .et-page-hero{align-items:flex-start}
+ .et-page-hero h1{font-size:clamp(42px,11vw,54px)}
+ .et-page-hero>.btn{width:100%}
+ .et-training-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .et-training-stats>div,.et-training-stats>button{min-width:0}
+ .et-training-stats>div:nth-child(2){border-right:0}
+ .et-training-stats>div:nth-child(3){border-bottom:0}
+ .et-training-stats>button{border-top:1px solid #303030}
+ .et-training-stats b{font-size:25px}
+ .hevy-session-header{align-items:flex-start;gap:10px;flex-wrap:wrap}
+ .hevy-header-actions{width:100%;display:flex;gap:8px}
+ .hevy-header-actions>*{flex:1}
+ .hevy-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .hevy-exercise{padding:11px}
+ .hevy-exercise-title{gap:9px}
+ .hevy-exercise-icon{width:52px;height:52px;flex:0 0 52px}
+ .hevy-exercise-title h2{font-size:14px}
+ .hevy-set-head,.hevy-set-row{grid-template-columns:24px minmax(36px,.8fr) minmax(48px,1fr) minmax(48px,1fr) 38px;gap:5px}
+ .hevy-set-row input{min-height:42px;font-size:16px;padding:7px 3px}
+ .hevy-check{min-width:36px;min-height:42px}
+ .hevy-finish-footer{position:sticky;bottom:calc(66px + var(--safe-bottom));z-index:4;background:#101010ed;padding:10px;border:1px solid #383838;border-radius:11px;backdrop-filter:blur(14px)}
+ .routine-card-v2-body{padding:14px}
+ .routine-ex-preview{max-height:210px;overflow:auto;-webkit-overflow-scrolling:touch}
+ .routine-card-v2-actions{display:grid;grid-template-columns:1fr 1fr}
+ .routine-card-v2-actions .btn{min-width:0;padding:0 8px}
+ .exercise-grid,.library-results{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .exercise-card{min-width:0}
+ .exercise-card img{width:100%;height:auto;object-fit:contain}
+ .et-panel,.et-calorie-panel,.et-meals-panel,.et-next-session,.et-week-card,.et-history-card,.et-weight-card{padding:13px}
+ .et-photo-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .et-body-metrics,.et-target-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .form-grid{grid-template-columns:minmax(0,1fr)}
+ .field.full{grid-column:auto}
+ .field input,.field select,.field textarea,.inline-input,.modal input,.modal select,.modal textarea{font-size:16px;min-height:46px}
+ .modal-backdrop{align-items:flex-end;padding:0}
+ .modal{width:100%;max-height:92dvh;border-radius:18px 18px 0 0;padding:17px 14px calc(16px + var(--safe-bottom));overflow-y:auto;-webkit-overflow-scrolling:touch}
+ .modal-head{top:-17px;background:#14171b}
+ .form-actions{position:sticky;bottom:calc(-16px - var(--safe-bottom));margin:15px -14px calc(-16px - var(--safe-bottom));padding:11px 14px calc(11px + var(--safe-bottom));background:#14171b;border-top:1px solid #303030}
+ .mobile-bottom-nav{min-height:62px;padding:5px 7px calc(5px + var(--safe-bottom));gap:2px}
+ .mobile-bottom-nav button{min-height:48px;padding:4px 1px}
+ .mobile-bottom-nav button span svg{width:21px;height:21px}
+ .mobile-bottom-nav button small{font-size:8px}
+ .toast{bottom:calc(74px + var(--safe-bottom))}
+ .app-footer{display:none}
+}
+@media(max-width:360px){
+ .page-wrap{padding-left:10px;padding-right:10px}
+ .dash-calorie-body{grid-template-columns:minmax(0,1fr) 92px minmax(0,1fr)}
+ .dash-calorie-stat b{font-size:13px}
+ .dash-macro{padding:9px 5px}
+ .dash-macro>strong{font-size:10px}
+ .mobile-bottom-nav button small{font-size:7px}
+ .hevy-set-head,.hevy-set-row{grid-template-columns:21px minmax(30px,.7fr) minmax(43px,1fr) minmax(43px,1fr) 34px;gap:4px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
