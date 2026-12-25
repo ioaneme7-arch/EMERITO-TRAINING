@@ -40,3 +40,35 @@ body{background-image:radial-gradient(ellipse at 82% 0%,#281016 0,transparent 34
 .v6-coach-panel{position:relative;overflow:hidden;background:linear-gradient(145deg,#211118,#111318)!important}.v6-coach-symbol{position:absolute;right:18px;top:38px;font-family:'Barlow Condensed';font-size:80px;font-weight:900;color:#ffffff0b}.v6-coach-panel h3{margin-top:24px}.v6-coach-panel>p{max-width:330px;line-height:1.7;margin-bottom:16px}.v6-history{margin-top:12px}.v6-history-head{margin:12px 0 10px}.v6-history-head h3{margin:0 0 3px}.v6-history-total{font-size:8px;letter-spacing:1px;color:#9298a2}.v6-history-row{display:grid;grid-template-columns:38px 1fr auto;align-items:center;gap:12px;padding:13px 0;border-top:1px solid #292e36}.v6-history-number{width:30px;height:30px;display:grid;place-items:center;background:#20242b;border-radius:7px;color:#f35a6a;font-size:10px;font-weight:900}.v6-history-row strong{display:block;font-size:11px}.v6-history-row small{display:block;font-size:9px;color:#9298a2;margin-top:4px}.v6-history-row>b{font-size:14px}.v6-history-row>b small{display:inline;color:#9298a2}.v6-empty{padding:18px 0;color:#9298a2;font-size:11px}.v6-footer-line{display:flex;justify-content:space-between;padding:18px 2px 0;color:#606773;font-size:8px;letter-spacing:1.4px}
 @media(max-width:900px){.page-wrap{padding:22px 20px 95px!important}.v6-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.v6-hero-grid{grid-template-columns:1.1fr .9fr}.v6-hero-copy{padding:30px 25px}.v6-hero-visual{min-height:300px}.v6-main-grid,.v6-nutrition-grid{grid-template-columns:1fr}}
 @media(max-width:600px){.page-wrap{padding:17px 13px calc(92px + var(--safe-bottom))!important}.topbar{height:56px!important}.breadcrumb{font-size:8px!important}.v6-greeting{margin-bottom:26px!important}.v6-greeting-top{align-items:flex-start}.v6-date{font-size:9px}.v6-hero-grid{display:flex;flex-direction:column;min-height:0;margin-top:13px}.v6-hero-copy{padding:27px 20px 23px}.v6-hero-copy h1{font-size:65px}.v6-intro{font-size:11px;margin:16px 0 20px}.v6-hero-actions{gap:10px;align-items:flex-start;flex-direction:column}.v6-primary{min-height:45px;font-size:9px}.v6-hero-visual{min-height:150px}.v6-visual-monogram{font-size:130px;top:46%}.v6-visual-orbit{width:190px;height:190px}.v6-orbit-two{width:140px;height:230px}.v6-visual-caption{left:16px;bottom:12px}.v6-visual-caption b{font-size:18px}.v6-visual-index{top:12px;right:14px}.v6-section-head{margin-bottom:11px}.v6-section-head h2{font-size:23px}.v6-section-head>button{font-size:8px}.v6-stat-grid{gap:8px}.v6-stat,.v6-panel{padding:14px!important}.v6-stat>strong{font-size:36px;margin:15px 0 6px}.v6-stat-main>strong{font-size:40px}.v6-stat>p{font-size:9px;min-height:28px}.v6-stat-top{font-size:8px}.v6-main-grid{gap:8px;margin:9px 0}.v6-next-content{padding-top:17px}.v6-next-content h2{font-size:29px}.v6-next-mark{width:78px;height:78px;flex-basis:78px}.v6-next-mark span{font-size:24px}.v6-next-mark b{font-size:6px}.v6-week-days{gap:4px;margin:18px 0 14px}.v6-week-days i{width:27px;height:27px}.v6-week-foot>span{font-size:7px}.v6-nutrition-grid{gap:8px}.v6-nutrition-head h3,.v6-coach-panel h3,.v6-history h3{font-size:23px}.v6-macro{grid-template-columns:94px 1fr 78px;gap:8px;font-size:7px}.v6-macro>b{font-size:9px}.v6-history-row{grid-template-columns:30px 1fr auto;gap:8px}.v6-history-row strong{font-size:10px}.v6-history-row>b{font-size:12px}.v6-history-total{font-size:7px}.v6-footer-line{font-size:7px;letter-spacing:.8px}.mobile-bottom-nav{min-height:64px!important}}
+
+/* V6.1 — mobile-first composition corrections based on iPhone preview */
+@media(max-width:600px){
+ .v6-greeting{margin-bottom:22px!important}
+ .v6-greeting-top{padding:0 2px;align-items:center}
+ .v6-eyebrow{font-size:8px;letter-spacing:1.55px}
+ .v6-date{font-size:9px;white-space:nowrap}
+ .v6-hero-grid{display:grid!important;grid-template-columns:1fr!important;min-height:0!important;margin-top:12px!important}
+ .v6-hero-copy{display:flex!important;padding:23px 20px 20px!important;min-height:0!important;height:auto!important;justify-content:flex-start!important}
+ .v6-overline{font-size:8px!important;letter-spacing:1.8px!important;margin:0 0 12px!important}
+ .v6-hero-copy h1{font-size:clamp(48px,13.2vw,58px)!important;line-height:.88!important;letter-spacing:-.7px!important;margin:0!important}
+ .v6-intro{font-size:12px!important;line-height:1.55!important;margin:14px 0 17px!important;max-width:100%!important}
+ .v6-hero-actions{display:flex!important;flex-direction:row!important;align-items:center!important;gap:15px!important;flex-wrap:wrap!important}
+ .v6-primary{min-height:43px!important;padding:0 13px!important;font-size:8px!important;letter-spacing:.55px!important;gap:8px!important}
+ .v6-primary>span{font-size:15px!important}.v6-primary b{font-size:12px!important}
+ .v6-secondary{font-size:8px!important;min-height:30px!important}
+ .v6-hero-visual{min-height:112px!important;height:112px!important}
+ .v6-visual-monogram{font-size:105px!important}
+ .v6-visual-orbit{width:160px!important;height:160px!important}.v6-orbit-two{width:120px!important;height:185px!important}
+ .v6-visual-caption{left:15px!important;bottom:10px!important;gap:4px!important}.v6-visual-caption b{font-size:15px!important}.v6-visual-caption small{font-size:7px!important}
+ .v6-visual-index{font-size:7px!important;top:10px!important;right:13px!important}
+ .v6-section-head{margin:0 0 10px!important;align-items:flex-end!important}
+ .v6-section-head h2{font-size:22px!important}
+ .v6-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .v6-stat,.v6-panel{padding:13px!important}
+ .v6-stat>strong{font-size:34px!important}
+ .v6-main-grid,.v6-nutrition-grid{grid-template-columns:1fr!important}
+}
+@media(min-width:601px) and (max-width:900px){.v6-hero-copy h1{font-size:58px!important}.v6-hero-copy{padding:25px!important}.v6-hero-visual{min-height:250px!important}}
+/* Keep the app header below the iOS safe area and prevent menu overlap. */
+@supports(padding:env(safe-area-inset-top)){.topbar{padding-top:env(safe-area-inset-top)!important}}
+.v6-hero-actions button,.v6-section-head button,.v6-panel button{touch-action:manipulation}
