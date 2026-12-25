@@ -705,64 +705,48 @@ function coachPanel(){
   return `<section class="coach-panel"><div class="coach-panel-head"><div class="coach-avatar-large">✦</div><div><div class="coach-kicker">TU ENTRENADOR DIGITAL</div><h3>Coach Emerito</h3><span class="coach-status"><i></i> Disponible · análisis contextual</span></div><button class="icon-btn" data-page="asistente" title="Abrir chat completo">↗</button></div>${advice?`<div class="coach-reco"><span class="coach-tag">${esc(advice.tag)}</span><strong>${esc(advice.title)}</strong><p>${esc(advice.body)}</p>${advice.weight!=='—'?`<div class="coach-weight"><span>REFERENCIA</span><b>${esc(advice.weight)}</b></div>`:''}</div>`:`<div class="coach-reco"><span class="coach-tag">PREPARACIÓN</span><strong>${esc(r.label)}</strong><p>${esc(r.detail)}</p></div>`}<div class="coach-quick"><button type="button" data-action="coach-quick" data-question="¿Cómo sé si debo subir el peso?">¿Subo el peso?</button><button type="button" data-action="coach-quick" data-question="¿Qué hago si me estanco?">Estoy estancado</button></div><form class="coach-input" data-coach-form><input name="question" placeholder="Pregunta a tu coach…" autocomplete="off" required><button aria-label="Enviar pregunta">➤</button></form><p class="coach-disclaimer">Consejos basados en tus registros y reglas de progresión. No sustituye a un entrenador presencial ni a un profesional sanitario.</p></section>`;
 }
 
-/* Dashboard: athletic editorial style, practical first actions. */
+/* V6 — dashboard reconstruido: resumen accionable, jerarquía nueva y foco en el siguiente paso. */
 function renderHome(){
- const todayEntries=state.nutrition.entries.filter(x=>x.date===todayISO());
- const sum=k=>todayEntries.reduce((n,x)=>n+number(x[k]),0);
+ const entries=state.nutrition.entries.filter(x=>x.date===todayISO());
+ const sum=k=>entries.reduce((n,x)=>n+number(x[k]),0);
  const kcal=sum('calories'),protein=sum('protein'),carbs=sum('carbs'),fats=sum('fats');
  const targets=state.nutrition.targets,goal=number(targets.calories,2200)||2200;
- const remaining=Math.max(0,goal-kcal),pct=Math.min(100,Math.round(kcal/goal*100));
+ const pct=Math.min(100,Math.round(kcal/goal*100));
  const week=sessionsThisWeek(),target=Math.max(1,number(state.profile.daysPerWeek,4));
- const latest=getLatestWeight(),recovery=state.recoveryLogs.at(-1);
- const next=state.routines[0];
+ const latest=getLatestWeight(),recovery=state.recoveryLogs.at(-1),next=state.routines[0];
  const workouts=[...state.workouts].sort((a,b)=>String(b.startedAt).localeCompare(String(a.startedAt)));
- const bestByExercise={};
- for(const w of state.workouts) for(const ex of (w.exercises||[])) for(const set of (ex.sets||[])){
-  if(set.done&&number(set.weight)>0&&(!bestByExercise[ex.name]||number(set.weight)>bestByExercise[ex.name].weight)){
-   bestByExercise[ex.name]={name:ex.name,weight:number(set.weight),date:w.date};
-  }
- }
- const prs=Object.values(bestByExercise).sort((a,b)=>b.weight-a.weight).slice(0,3);
- const chartPoints=[];
- const focus=prs[0]?.name;
- if(focus) for(const w of workouts.slice().reverse()){
-  const ex=(w.exercises||[]).find(x=>x.name===focus);
-  const max=Math.max(0,...(ex?.sets||[]).filter(s=>s.done).map(s=>number(s.weight)));
-  if(max)chartPoints.push({date:w.date,value:max});
- }
- const vals=chartPoints.slice(-12).map(x=>x.value),min=Math.min(...vals,0),max=Math.max(...vals,1);
- const points=vals.map((v,i)=>{const x=8+i*(284/Math.max(1,vals.length-1)),y=78-((v-min)/(max-min||1))*62;return x.toFixed(1)+','+y.toFixed(1)}).join(' ');
  const recent=workouts.slice(0,3);
- const day=new Date().toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'});
+ const today=new Date().toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'});
+ const days=['L','M','X','J','V','S','D'].map((d,i)=>{const date=new Date();date.setHours(12,0,0,0);date.setDate(date.getDate()-((date.getDay()+6)%7)+i);const iso=date.toISOString().slice(0,10);return {d,done:state.workouts.some(w=>w.date===iso),today:iso===todayISO()};});
+ const totalSets=workouts[0]?.exercises?.reduce((n,e)=>n+(e.sets||[]).filter(s=>s.done).length,0)||0;
+ const volume=workouts[0]?.exercises?.reduce((n,e)=>n+(e.sets||[]).filter(s=>s.done).reduce((a,s)=>a+number(s.weight)*number(s.reps),0),0)||0;
  return `
- <div class="dash-head"><div><span class="dash-kicker">EMERITO TRAINING</span><h1>DASHBOARD</h1><p>${day}</p></div><button class="dash-profile" data-page="ajustes" aria-label="Perfil">${esc((state.profile.name||'E').slice(0,1).toUpperCase())}</button></div>
- <section class="dash-calories">
-  <div class="dash-card-head"><span><i class="dash-flame">♨</i> CALORÍAS DE HOY</span><button data-page="nutricion" aria-label="Abrir nutrición">↗</button></div>
-  <div class="dash-calorie-body">
-   <div class="dash-calorie-stat"><b>${kcal.toLocaleString('es-ES')}</b><span>consumidas</span></div>
-   <div class="dash-calorie-ring" style="--dash-pct:${pct}%"><div><b>${remaining.toLocaleString('es-ES')}</b><span>kcal restantes</span></div></div>
-   <div class="dash-calorie-stat dash-right"><b>${goal.toLocaleString('es-ES')}</b><span>objetivo</span></div>
+ <section class="v6-greeting">
+  <div class="v6-greeting-top"><span class="v6-eyebrow"><i></i> TU CENTRO DE RENDIMIENTO</span><span class="v6-date">${today}</span></div>
+  <div class="v6-hero-grid">
+   <div class="v6-hero-copy"><p class="v6-overline">DISCIPLINA. DATOS. EVOLUCIÓN.</p><h1>HOY SE<br>ENTRENA <em>MEJOR.</em></h1><p class="v6-intro">Bienvenido de nuevo, <strong>${esc(state.profile.name||'Emerito')}</strong>. Cada sesión cuenta. Vamos a por la siguiente.</p>
+    <div class="v6-hero-actions"><button class="v6-primary" data-page="entrenar"><span>＋</span> EMPEZAR A ENTRENAR <b>↗</b></button><button class="v6-secondary" data-page="asistente">CONSULTAR AL COACH <span>↗</span></button></div>
+   </div>
+   <div class="v6-hero-visual"><div class="v6-visual-grid"></div><div class="v6-visual-orbit v6-orbit-one"></div><div class="v6-visual-orbit v6-orbit-two"></div><div class="v6-visual-monogram">E<span>.</span></div><div class="v6-visual-caption"><b>BUILT<br>BY WORK.</b><small>EMERITO / TRAINING SYSTEM</small></div><span class="v6-visual-index">01 — 07</span></div>
   </div>
  </section>
- <section class="dash-macros">
-  <article class="dash-macro"><div><span class="macro-icon protein">♧</span><b>PROTEÍNA</b></div><strong>${protein}g <small>/ ${targets.protein||'—'}g</small></strong><div class="dash-macro-track"><i class="protein-fill" style="width:${targets.protein?Math.min(100,protein/targets.protein*100):0}%"></i></div></article>
-  <article class="dash-macro"><div><span class="macro-icon fats">◌</span><b>GRASAS</b></div><strong>${fats}g <small>/ ${targets.fats||'—'}g</small></strong><div class="dash-macro-track"><i class="fat-fill" style="width:${targets.fats?Math.min(100,fats/targets.fats*100):0}%"></i></div></article>
-  <article class="dash-macro"><div><span class="macro-icon carbs">⌁</span><b>CARBOS</b></div><strong>${carbs}g <small>/ ${targets.carbs||'—'}g</small></strong><div class="dash-macro-track"><i class="carb-fill" style="width:${targets.carbs?Math.min(100,carbs/targets.carbs*100):0}%"></i></div></article>
+ <section class="v6-section-head"><div><span class="v6-eyebrow">01 / CONTROL DIARIO</span><h2>TU ESTADO HOY</h2></div><button data-page="progreso">VER MI EVOLUCIÓN <span>↗</span></button></section>
+ <section class="v6-stat-grid">
+  <article class="v6-stat v6-stat-main"><div class="v6-stat-top"><span>PESO ACTUAL</span><i>01</i></div><strong>${round(latest,1)}<small> kg</small></strong><p>${state.weightLogs.length?'Último registro guardado':'Peso de referencia'}</p><button data-page="progreso">REGISTRAR MEDICIÓN ↗</button></article>
+  <article class="v6-stat"><div class="v6-stat-top"><span>ENTRENAMIENTOS</span><i>02</i></div><strong>${week}<small> / ${target}</small></strong><p>Sesiones completadas esta semana</p><div class="v6-progress"><i style="width:${Math.min(100,week/target*100)}%"></i></div></article>
+  <article class="v6-stat"><div class="v6-stat-top"><span>CALORÍAS</span><i>03</i></div><strong>${kcal.toLocaleString('es-ES')}<small> kcal</small></strong><p>De ${goal.toLocaleString('es-ES')} kcal objetivo</p><div class="v6-progress"><i style="width:${pct}%"></i></div></article>
+  <article class="v6-stat"><div class="v6-stat-top"><span>RECUPERACIÓN</span><i>04</i></div><strong>${recovery?recovery.sleep:'—'}<small>${recovery?' h':' '}</small></strong><p>${recovery?'Último registro · fatiga '+recovery.fatigue+'/10':'Añade tu descanso diario'}</p><button data-page="recuperacion">VER RECUPERACIÓN ↗</button></article>
  </section>
- <section class="dash-panel dash-prs">
-  <div class="dash-panel-head"><h2>RÉCORDS PERSONALES <span>🏅</span></h2><button data-page="progreso">VER TODO ↗</button></div>
-  ${prs.length?prs.map(p=>`<div class="dash-pr-row"><div><strong>${esc(p.name)}</strong><small>${fmtDate(p.date)}</small></div><b>${p.weight} <small>kg</small></b></div>`).join(''):`<div class="dash-empty">Tus mejores marcas aparecerán aquí cuando registres entrenamientos con peso.</div>`}
+ <section class="v6-main-grid">
+  <article class="v6-panel v6-next-panel"><div class="v6-panel-label"><span>02 / SIGUIENTE PASO</span><span class="v6-live"><i></i> LISTO PARA EMPEZAR</span></div><div class="v6-next-content"><div><p class="v6-red-label">TU PROGRAMA</p><h2>${esc(next?.name||'Diseña tu primera rutina')}</h2><p>${next?next.exercises.length+' ejercicios · '+next.exercises.reduce((n,x)=>n+number(x.sets,3),0)+' series programadas':'Organiza tus ejercicios y crea una rutina adaptada a tus objetivos.'}</p><button class="v6-primary" data-page="entrenar">ABRIR ENTRENAMIENTO <b>↗</b></button></div><div class="v6-next-mark"><span>ET</span><b>TRAIN<br>SMART.</b></div></div></article>
+  <article class="v6-panel v6-week-panel"><div class="v6-panel-label"><span>03 / CONSTANCIA</span><button data-page="progreso">SEMANA ↗</button></div><h3>Tu ritmo semanal</h3><div class="v6-week-days">${days.map(x=>`<div class="${x.done?'is-done':''} ${x.today?'is-today':''}"><i>${x.done?'✓':x.today?'•':''}</i><span>${x.d}</span></div>`).join('')}</div><div class="v6-week-foot"><strong>${week} <small>de ${target} sesiones</small></strong><span>${Math.min(100,Math.round(week/target*100))}% DEL OBJETIVO</span></div></article>
  </section>
- <section class="dash-panel dash-strength">
-  <div class="dash-panel-head"><div><h2>${focus?esc(focus):'EVOLUCIÓN DE FUERZA'}</h2><small>PROGRESIÓN DE CARGA</small></div><button data-page="progreso">ANÁLISIS ↗</button></div>
-  ${vals.length>1?`<svg class="dash-chart" viewBox="0 0 300 92" role="img" aria-label="Evolución de carga"><line x1="8" y1="79" x2="292" y2="79"/><line x1="8" y1="47" x2="292" y2="47"/><polyline points="${points}"/><circle cx="${8+(vals.length-1)*(284/Math.max(1,vals.length-1))}" cy="${78-((vals.at(-1)-min)/(max-min||1))*62}" r="3.5"/></svg><div class="dash-chart-foot"><span>${chartPoints[0]?.date?fmtShort(chartPoints[0].date):''}</span><b>${vals.at(-1)} kg</b><span>${chartPoints.at(-1)?.date?fmtShort(chartPoints.at(-1).date):''}</span></div>`:`<div class="dash-empty">Registra varias sesiones del mismo ejercicio para ver aquí la evolución de tu fuerza.</div>`}
+ <section class="v6-nutrition-grid">
+  <article class="v6-panel v6-nutrition"><div class="v6-panel-label"><span>04 / NUTRICIÓN</span><button data-page="nutricion">ABRIR REGISTRO ↗</button></div><div class="v6-nutrition-head"><div><h3>Combustible diario</h3><p>Lo que llevas registrado hoy.</p></div><div class="v6-kcal"><strong>${kcal.toLocaleString('es-ES')}</strong><small>/ ${goal} kcal</small></div></div><div class="v6-macro-list">${[['PROTEÍNA',protein,targets.protein,'g'],['CARBOHIDRATOS',carbs,targets.carbs,'g'],['GRASAS',fats,targets.fats,'g']].map(([label,val,t,unit])=>`<div class="v6-macro"><span>${label}</span><div class="v6-macro-track"><i style="width:${t?Math.min(100,val/t*100):0}%"></i></div><b>${val}<small> / ${t||'—'} ${unit}</small></b></div>`).join('')}</div></article>
+  <article class="v6-panel v6-coach-panel"><div class="v6-panel-label"><span>05 / INTELIGENCIA</span><span>EMERITO AI</span></div><div class="v6-coach-symbol">E<span>.</span></div><h3>Entrena con criterio.</h3><p>Consulta tu progresión, revisa tus cargas y decide el siguiente paso con tu coach.</p><button class="v6-secondary" data-page="asistente">HABLAR CON COACH IA <b>↗</b></button></article>
  </section>
- <section class="dash-bottom-grid">
-  <article class="dash-panel dash-week"><div class="dash-panel-head"><h2>ACTIVIDAD SEMANAL</h2><span>${week}/${target}</span></div><div class="dash-week-bars">${['L','M','X','J','V','S','D'].map((d,i)=>{const date=new Date();const monday=(date.getDay()+6)%7;date.setDate(date.getDate()-monday+i);const iso=date.toISOString().slice(0,10);const count=state.workouts.some(w=>w.date===iso);return `<div><i class="${count?'done':''}"></i><small>${d}</small></div>`;}).join('')}</div><p>${Math.min(100,Math.round(week/target*100))}% del objetivo semanal</p></article>
-  <article class="dash-panel dash-next"><div class="dash-panel-head"><h2>PRÓXIMO ENTRENAMIENTO</h2></div><strong>${esc(next?.name||'Crea tu rutina')}</strong><p>${next?next.exercises.length+' ejercicios · '+next.exercises.reduce((n,x)=>n+number(x.sets,3),0)+' series':'Empieza organizando tu plan de entrenamiento.'}</p><button class="dash-primary" data-page="entrenar">IR A ENTRENAR <span>↗</span></button></article>
- </section>
- <section class="dash-last-workouts"><div class="dash-panel-head"><h2>ÚLTIMOS ENTRENAMIENTOS</h2><button data-page="entrenar">HISTORIAL ↗</button></div>${recent.length?recent.map(w=>`<div class="dash-pr-row"><div><strong>${esc(w.name)}</strong><small>${fmtDate(w.date)} · ${number(w.sets)} series</small></div><b>${Math.round(number(w.volume)).toLocaleString('es-ES')} <small>kg</small></b></div>`).join(''):`<div class="dash-empty">Todavía no hay sesiones guardadas.</div>`}</section>
- <section class="dash-coach-link"><div><span>EMERITO AI COACH</span><strong>Tu entrenamiento, analizado con criterio.</strong></div><button data-page="asistente">ABRIR COACH ↗</button></section>
+ <section class="v6-panel v6-history"><div class="v6-panel-label"><span>06 / HISTORIAL</span><button data-page="entrenar">VER TODOS ↗</button></div><div class="v6-history-head"><div><h3>Actividad reciente</h3><p>Tu trabajo, sesión a sesión.</p></div><span class="v6-history-total">${state.workouts.length} SESIONES GUARDADAS</span></div>${recent.length?recent.map((w,i)=>`<div class="v6-history-row"><span class="v6-history-number">0${i+1}</span><div><strong>${esc(w.name)}</strong><small>${fmtDate(w.date)} · ${number(w.sets)} series completadas</small></div><b>${Math.round(number(w.volume)).toLocaleString('es-ES')} <small>kg</small></b></div>`).join(''):`<div class="v6-empty">Aún no hay entrenamientos guardados. Tu primera sesión aparecerá aquí.</div>`}</section>
+ <div class="v6-footer-line"><span>EMERITO TRAINING / V6.0</span><span>NO HAY ATAJOS. SOLO PROGRESO.</span></div>
  `;
 }
 function renderTrain(){
