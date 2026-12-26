@@ -502,7 +502,7 @@ async function logSet(ei,si){
 async function finishSession(){const s=state.activeSession;if(!s)return;const stats=calculateWorkoutStats(s);const w={id:uid(),routineId:s.routineId,name:s.name,date:s.date,startedAt:s.startedAt,endedAt:new Date().toISOString(),duration:Math.floor((Date.now()-s.startedAtMs)/1000),exercises:s.exercises.map(e=>({...e,sets:e.sets.map(x=>({...x}))})),sets:stats.sets,volume:round(stats.volume,1)};state.workouts.push(w);state.activeSession=null;await persist();stopTimer();go('entrenar');toast(`Sesión guardada: ${stats.sets} series completadas.`);}
 function stopTimer(){clearInterval(timerInterval);timerInterval=null;timerRemaining=0;}
 function startTimer(seconds){stopTimer();timerRemaining=number(seconds,90);updateTimerDisplay();timerInterval=setInterval(()=>{timerRemaining--;updateTimerDisplay();if(timerRemaining<=0){stopTimer();toast('Descanso terminado.');}},1000);}
-function updateTimerDisplay(){const el=$('#timerDisplay');if(el)el.textContent=`${String(Math.floor(timerRemaining/60)).padStart(2,'0')}:${String(timerRemaining%60).padStart(2,'0')}`;}
+function updateTimerDisplay(){const value=timerRemaining?`${String(Math.floor(timerRemaining/60)).padStart(2,'0')}:${String(timerRemaining%60).padStart(2,'0')}`:'00:00';['#timerDisplay','#timerDisplayMobile'].forEach(sel=>{const el=$(sel);if(el)el.textContent=value;});}
 
 // Click actions
 $('#mainNav').addEventListener('click',e=>{const b=e.target.closest('[data-page]');if(b)go(b.dataset.page);});
