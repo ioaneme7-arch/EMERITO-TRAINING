@@ -140,6 +140,7 @@ function suggestedWeight(exName){for(const w of [...state.workouts].reverse()){c
 function render(){
   $('#pageTitle').textContent=pageTitle(currentPage);$('#sideName').textContent=state.profile.name||'Emerito';$('#todayLabel').textContent=new Date().toLocaleDateString('es-ES',{weekday:'short',day:'numeric',month:'short'});
   $$('.nav-item[data-page], .mobile-bottom-nav [data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===currentPage));
+  document.body.classList.toggle('workout-active',currentPage==='entrenar'&&!!state.activeSession);
   const content=$('#pageContent');
   content.innerHTML=({inicio:renderHome,entrenar:renderTrain,ejercicios:renderExerciseLibrary,rutinas:renderRoutines,progreso:renderProgress,bombero:renderFire,recuperacion:renderRecovery,nutricion:renderNutrition,asistente:renderAssistant,ajustes:renderSettings})[currentPage]();
   observeExerciseVideos(content);
@@ -485,7 +486,19 @@ function libraryItems(items){return items.map(e=>`<div class="list-row"><div cla
 function routineDetailModal(r){openModal(esc(r.name),`<p class="muted" style="font-size:11px">${esc(r.description||'')}</p><div class="list">${r.exercises.map(e=>`<div class="list-row"><div><strong>${esc(e.name)}</strong><small class="muted">${esc(e.muscle)} · ${e.sets} × ${e.reps} · ${e.rest||0}s</small></div></div>`).join('')}</div><div class="form-actions"><button class="btn btn-ghost" data-action="close-modal">Cerrar</button><button class="btn" data-action="add-routine-exercise" data-id="${esc(r.id)}">＋ Añadir ejercicio</button><button class="btn btn-primary" data-action="start-routine" data-id="${esc(r.id)}">Iniciar</button></div>`);}
 
 function startSession(routine=null){if(state.activeSession){go('entrenar');toast('Ya tienes una sesión en curso.');return;}const exercises=(routine?.exercises||[]).map(e=>({name:e.name,muscle:e.muscle||'General',targetSets:number(e.sets,3),targetReps:e.reps??10,rest:number(e.rest,90),sets:Array.from({length:number(e.sets,3)},()=>({weight:suggestedWeight(e.name)||'',reps:'',done:false}))}));state.activeSession={id:uid(),routineId:routine?.id||null,name:routine?.name||'Sesión libre',date:todayISO(),startedAt:new Date().toISOString(),startedAtMs:Date.now(),exercises};persist().then(()=>{closeModal();go('entrenar');toast('Sesión iniciada.');});}
-async function logSet(ei,si){const set=state.activeSession?.exercises[ei]?.sets[si];if(!set)return;const row=$(`.set-row[data-e="${ei}"][data-s="${si}"]`);const inputs=row?$$('input',row):[];const weight=number(inputs[0]?.value,0),reps=number(inputs[1]?.value,0);if(reps<=0){toast('Introduce las repeticiones realizadas.');return;}set.weight=weight;set.reps=reps;set.done=true;set.loggedAt=new Date().toISOString();await persist();render();toast('Serie guardada.');}
+async function logSet(ei,si){
+ const exercise=state.activeSession?.exercises[ei],set=exercise?.sets[si];if(!set)return;
+ const row=$(`.set-row[data-e="${ei}"][data-s="${si}"]`);
+ const weight=number(row?.querySelector('[data-set-field="weight"]')?.value,0);
+ const reps=number(row?.querySelector('[data-set-field="reps"]')?.value,0);
+ const rir=row?.querySelector('[data-set-field="rir"]')?.value??"";
+ if(reps<=0){toast("Introduce las repeticiones realizadas.");row?.querySelector('[data-set-field="reps"]')?.focus();return;}
+ set.weight=weight;set.reps=reps;if(rir!=="")set.rir=number(rir);set.done=true;set.loggedAt=new Date().toISOString();
+ const hasNext=state.activeSession.exercises.some((ex,ix)=>ex.sets.some((x,j)=>!x.done&&(ix>ei||(ix===ei&&j>si))));
+ const rest=number(exercise.rest,90)||90;
+ await persist();render();if(hasNext&&rest>0)startTimer(rest);
+ toast(hasNext?"Serie guardada. Descanso iniciado.":"Última serie completada.");
+}
 async function finishSession(){const s=state.activeSession;if(!s)return;const stats=calculateWorkoutStats(s);const w={id:uid(),routineId:s.routineId,name:s.name,date:s.date,startedAt:s.startedAt,endedAt:new Date().toISOString(),duration:Math.floor((Date.now()-s.startedAtMs)/1000),exercises:s.exercises.map(e=>({...e,sets:e.sets.map(x=>({...x}))})),sets:stats.sets,volume:round(stats.volume,1)};state.workouts.push(w);state.activeSession=null;await persist();stopTimer();go('entrenar');toast(`Sesión guardada: ${stats.sets} series completadas.`);}
 function stopTimer(){clearInterval(timerInterval);timerInterval=null;timerRemaining=0;}
 function startTimer(seconds){stopTimer();timerRemaining=number(seconds,90);updateTimerDisplay();timerInterval=setInterval(()=>{timerRemaining--;updateTimerDisplay();if(timerRemaining<=0){stopTimer();toast('Descanso terminado.');}},1000);}
