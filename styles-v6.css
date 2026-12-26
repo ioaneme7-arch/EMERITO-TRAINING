@@ -143,3 +143,7 @@ button{touch-action:manipulation}
  .et-table-wrap,.table-wrap{overflow-x:auto!important;-webkit-overflow-scrolling:touch}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* RIR logging field */
+.set-row{grid-template-columns:42px minmax(0,1fr) minmax(0,1fr) 64px 105px!important}
+@media(max-width:600px){.set-row{grid-template-columns:28px minmax(0,1fr) minmax(0,1fr) auto!important}.set-row input[data-set-field="rir"]{display:none!important}}
