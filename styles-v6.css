@@ -102,3 +102,44 @@ body{background-image:radial-gradient(ellipse at 82% 0%,#281016 0,transparent 34
  .v6-stat>p{font-size:8px!important}
  .mobile-bottom-nav{padding-bottom:env(safe-area-inset-bottom)!important}
 }
+
+/* V6.3 — workout screen and touch usability */
+:focus-visible{outline:2px solid #ff6675!important;outline-offset:3px}
+.exercise-work-card{background:linear-gradient(145deg,#15191f,#101317)!important;border:1px solid #2c323b!important;border-radius:13px!important;padding:18px!important;margin-bottom:13px!important}
+.exercise-work-head h3{font-family:'Barlow Condensed',sans-serif!important;font-size:25px!important}
+.exercise-work-head p{font-size:10px!important;color:#a0a7b1!important;line-height:1.5!important}
+.set-row input{min-height:44px!important;background:#0b0e12!important;border:1px solid #343a45!important;border-radius:8px!important;color:#fff!important}
+.set-row button{min-height:40px!important;border-radius:8px!important;background:#32151c!important;border:1px solid #73303c!important;color:#ff8792!important;font-size:9px!important;font-weight:900!important}
+.set-row.done{background:#112018!important;border-radius:8px}
+.session-side{position:sticky!important;top:82px!important}
+.exercise-work-card .set-row{gap:7px!important}
+.modal-backdrop{padding:14px!important;align-items:flex-end!important}
+.modal{max-height:90dvh!important;overflow:auto!important;border-radius:18px 18px 10px 10px!important}
+.modal-head{position:sticky!important;top:0!important;background:#111419!important;z-index:3}
+input,select,textarea{min-height:43px!important;background:#0b0e12!important;border:1px solid #343a45!important;border-radius:8px!important;color:#f5f6f7!important}
+button{touch-action:manipulation}
+@media(max-width:850px){.active-workout{grid-template-columns:1fr!important}.session-side{position:static!important}}
+@media(max-width:600px){
+ .page-wrap{padding:14px 12px calc(105px + env(safe-area-inset-bottom))!important}
+ .page-heading,.page-intro,.v5-page-intro{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:12px!important;margin-bottom:16px!important}
+ .page-heading h1,.page-intro h1,.v5-page-intro h1{font-size:38px!important}
+ .page-heading .btn,.page-intro .btn,.v5-page-intro .btn{width:100%!important}
+ .card,.routine-card,.et-panel{padding:14px!important}
+ .metric-grid,.stats-grid,.et-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+ .grid.section-grid,.grid.dashboard-grid{grid-template-columns:1fr!important}
+ .active-workout{display:block!important}
+ .exercise-work-card{padding:12px!important;margin-bottom:10px!important}
+ .exercise-work-head h3{font-size:22px!important}
+ .set-row{display:grid!important;grid-template-columns:28px minmax(0,1fr) minmax(0,1fr) auto!important;gap:6px!important;padding:8px 2px!important}
+ .set-row input{min-width:0!important;width:100%!important;min-height:44px!important;font-size:14px!important;padding:7px 4px!important}
+ .set-row button{grid-column:2/-1!important;width:100%!important;min-height:38px!important}
+ .session-side{display:none!important}
+ .modal-backdrop{padding:0!important}.modal{width:100%!important;max-height:90dvh!important;border-radius:18px 18px 0 0!important;padding-bottom:calc(14px + env(safe-area-inset-bottom))!important}
+ .form-grid{grid-template-columns:1fr!important}
+ .form-actions{position:sticky;bottom:0;background:#111419;padding:10px 0 calc(8px + env(safe-area-inset-bottom));z-index:2}
+ .exercise-browser{display:block!important}.exercise-detail-column{margin-top:14px}
+ .exercise-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .et-progress-grid,.et-nutrition-layout,.et-coach-layout{display:grid!important;grid-template-columns:1fr!important}
+ .et-table-wrap,.table-wrap{overflow-x:auto!important;-webkit-overflow-scrolling:touch}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
