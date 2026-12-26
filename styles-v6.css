@@ -147,3 +147,11 @@ button{touch-action:manipulation}
 /* RIR logging field */
 .set-row{grid-template-columns:42px minmax(0,1fr) minmax(0,1fr) 64px 105px!important}
 @media(max-width:600px){.set-row{grid-template-columns:28px minmax(0,1fr) minmax(0,1fr) auto!important}.set-row input[data-set-field="rir"]{display:none!important}}
+
+/* Mobile RIR field remains visible; compact three-input row */
+@media(max-width:600px){
+ .set-row{grid-template-columns:25px minmax(0,1fr) minmax(0,1fr) 52px!important}
+ .set-row input[data-set-field="rir"]{display:block!important;min-width:0!important}
+ .set-row input[data-set-field="rir"]::placeholder{font-size:9px!important}
+}
+.red-text{font-size:10px!important;color:#ff7180!important;line-height:1.55!important}
