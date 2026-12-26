@@ -155,3 +155,49 @@ button{touch-action:manipulation}
  .set-row input[data-set-field="rir"]::placeholder{font-size:9px!important}
 }
 .red-text{font-size:10px!important;color:#ff7180!important;line-height:1.55!important}
+
+/* V6.4 — active workout clarity and mobile controls */
+.workout-live-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:15px;margin-bottom:14px;background:#12161c;border:1px solid #2c323a;border-radius:12px}
+.workout-live-summary>div:not(.workout-live-track){display:flex;flex-direction:column;gap:5px}
+.workout-live-summary span{font-size:8px;letter-spacing:1.2px;color:#9199a4;font-weight:900}
+.workout-live-summary strong{font-family:'Barlow Condensed';font-size:26px}
+.workout-live-track{grid-column:1/-1;height:5px;border-radius:20px;background:#303640;overflow:hidden}
+.workout-live-track i{height:100%;display:block;background:linear-gradient(90deg,#a91428,#ff5265)}
+.workout-focus-banner{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 18px;margin-bottom:15px;border:1px solid #592630;border-radius:11px;background:linear-gradient(110deg,#291219,#14151a)}
+.workout-focus-banner>div{display:flex;flex-direction:column;gap:5px}
+.workout-focus-banner strong{font-family:'Barlow Condensed';font-size:23px}
+.workout-focus-banner small{font-size:9px;color:#a9afb8}
+.workout-focus-count{font-family:'Barlow Condensed';font-size:35px;color:#ff5265}
+.workout-previous{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;margin:12px 0;background:#0c1015;border:1px solid #252b34;border-radius:8px}
+.workout-previous span{font-size:8px;letter-spacing:1px;color:#8f97a2;font-weight:900}
+.workout-previous b{font-size:10px;color:#e3e6ea;text-align:right}
+.set-table-head,.set-row{display:grid;grid-template-columns:38px minmax(0,1fr) minmax(0,1fr) 58px 105px;gap:7px;align-items:center}
+.set-table-head{padding:0 7px 7px;color:#858d98;font-size:8px;font-weight:900;letter-spacing:1px}
+.set-row{padding:7px;border-top:1px solid #272d35}
+.set-row input{width:100%;min-width:0;text-align:center;padding:8px 4px!important;font-size:14px!important;font-weight:750}
+.set-row button{min-height:40px;border:1px solid #71303b;border-radius:7px;background:#34141b;color:#ff8490;font-size:9px;font-weight:900}
+.set-row.done{background:#112018;border-radius:8px}
+.set-row.done button{background:#1b3828;border-color:#315c41;color:#b5edc7}
+.session-mobile-dock{display:none}
+@media(max-width:850px){.active-workout{grid-template-columns:1fr!important}.session-side{position:static!important}}
+@media(max-width:600px){
+ .set-table-head{display:none!important}
+ .set-row{grid-template-columns:25px minmax(0,1fr) minmax(0,1fr) 48px!important;gap:6px!important;padding:8px 2px!important}
+ .set-row input[data-set-field="rir"]{display:block!important;min-width:0!important}
+ .set-row button{grid-column:2/-1;width:100%;min-height:38px}
+ .workout-live-summary{padding:12px!important;gap:8px!important}
+ .workout-live-summary strong{font-size:23px!important}
+ .workout-focus-banner{padding:12px!important}
+ .workout-focus-banner strong{font-size:21px!important}
+ .workout-previous{display:block!important}
+ .workout-previous b{display:block;text-align:left;margin-top:5px;line-height:1.5}
+ .session-side{display:none!important}
+ .session-mobile-dock{display:flex!important;position:fixed;z-index:95;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom));padding:9px 12px;background:#0c0e12f5;border-top:1px solid #343a44;backdrop-filter:blur(16px);align-items:center;gap:8px}
+ .session-mobile-dock>div{display:flex;flex-direction:column;min-width:52px}
+ .session-mobile-dock span{font-size:7px;color:#8d95a0;letter-spacing:1px;font-weight:900}
+ .session-mobile-dock strong{font-family:'Barlow Condensed';font-size:22px}
+ .session-mobile-dock button{min-height:38px;border:1px solid #73303c;border-radius:7px;background:#30131a;color:#ff7b88;font-size:8px;font-weight:900;padding:0 10px;flex:1}
+ .session-mobile-dock button:last-child{background:#ed263b;color:#fff;border-color:#ed263b}
+ body.workout-active .mobile-bottom-nav{display:none!important}
+ body.workout-active .page-wrap{padding-bottom:calc(155px + env(safe-area-inset-bottom))!important}
+}
