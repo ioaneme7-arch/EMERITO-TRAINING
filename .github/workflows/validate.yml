@@ -1,0 +1,41 @@
+name: EMERITO TRAINING validation
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  static-validation:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check JavaScript syntax
+        run: |
+          node --check app.js
+          node --check cloud.js
+          node --check integrations.js
+          node --check motion.js
+          node --check sw.js
+      - name: Validate manifest and local asset references
+        run: |
+          node -e "JSON.parse(require('fs').readFileSync('manifest.webmanifest','utf8')); console.log('manifest.webmanifest: valid JSON')"
+          node <<'NODE'
+          const fs = require('fs');
+          const html = fs.readFileSync('index.html', 'utf8');
+          const refs = [...html.matchAll(/(?:src|href)=["']([^"']+)["']/g)]
+            .map(m => m[1])
+            .filter(x => !/^(https?:|data:|#|mailto:)/.test(x));
+          const missing = refs.filter(x => !fs.existsSync(x.split('?')[0]));
+          if (missing.length) {
+            console.error('Missing local assets:', [...new Set(missing)].join(', '));
+            process.exit(1);
+          }
+          console.log('index.html: local asset references valid');
+          NODE
