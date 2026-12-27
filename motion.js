@@ -78,8 +78,17 @@
   }
 
   enhance(content);
-  const observer = new MutationObserver(() => enhance(content));
-  observer.observe(content, { childList: true, subtree: true });
+  // Solo reinicia la entrada cuando cambia la pantalla completa, no al editar
+  // contenido interno (por ejemplo, al actualizar el cronómetro de sesión).
+  let activePageNode = content.firstElementChild;
+  const observer = new MutationObserver(() => {
+    const nextPageNode = content.firstElementChild;
+    if (nextPageNode !== activePageNode) {
+      activePageNode = nextPageNode;
+      enhance(content);
+    }
+  });
+  observer.observe(content, { childList: true });
 
   // Microinteracción de inclinación solo con ratón/trackpad; desactivada en pantallas táctiles.
   if (window.matchMedia('(hover: hover) and (pointer: fine)').matches && !reduceMotion) {
