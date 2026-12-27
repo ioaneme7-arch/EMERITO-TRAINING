@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#08090b" />
+  <meta name="theme-color" content="#e32636" />
   <meta name="description" content="EMERITO TRAINING: entrenamiento, progreso físico y preparación física en una sola aplicación." />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" href="icon.svg" type="image/svg+xml" />
@@ -12,6 +12,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="EMERITO" />
   <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles-v5.css?v=22" /><link rel="stylesheet" href="styles-v6.css?v=29" />
   <title>EMERITO TRAINING — Performance System</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -21,20 +22,20 @@
   <div class="app-shell">
     <aside class="sidebar" id="sidebar">
       <a class="brand" href="#inicio" aria-label="EMERITO TRAINING inicio">
-        <span class="brand-mark">E<span>.</span></span>
+        <span class="brand-mark"><span class="brand-symbol">E<span>.</span></span></span>
         <span class="brand-copy"><strong>EMERITO</strong><small>TRAINING</small></span>
       </a>
       <div class="side-label">MENÚ PRINCIPAL</div>
       <nav class="main-nav" id="mainNav">
-        <button class="nav-item active" data-page="inicio"><span class="nav-icon">▦</span><span>Resumen</span></button>
-        <button class="nav-item" data-page="entrenar"><span class="nav-icon">◉</span><span>Entrenamiento</span></button>
+        <button class="nav-item active" data-page="inicio"><span class="nav-icon">▦</span><span>Inicio</span></button>
+        <button class="nav-item" data-page="entrenar"><span class="nav-icon">◉</span><span>Entrenar</span></button>
         <button class="nav-item" data-page="ejercicios"><span class="nav-icon">▦</span><span>Biblioteca de ejercicios</span></button>
         <button class="nav-item" data-page="rutinas"><span class="nav-icon">▤</span><span>Mis rutinas</span></button>
         <button class="nav-item" data-page="progreso"><span class="nav-icon">↗</span><span>Progreso físico</span></button>
         <button class="nav-item" data-page="bombero"><span class="nav-icon">⌁</span><span>Preparación física</span></button>
         <button class="nav-item" data-page="recuperacion"><span class="nav-icon">◌</span><span>Recuperación</span></button>
         <button class="nav-item" data-page="nutricion"><span class="nav-icon">◒</span><span>Nutrición</span></button>
-        <button class="nav-item" data-page="asistente"><span class="nav-icon">✳</span><span>Coach Emerito</span></button>
+        <button class="nav-item" data-page="asistente"><span class="nav-icon">✳</span><span>Coach IA</span></button>
       </nav>
       <div class="sidebar-bottom">
         <div class="profile-mini"><div class="avatar">E</div><div><strong id="sideName">Emerito</strong><small>Mi espacio personal</small></div></div>
@@ -53,17 +54,17 @@
     </main>
   </div>
   <nav class="mobile-bottom-nav" id="mobileBottomNav" aria-label="Navegación principal">
-    <button data-page="inicio"><span>⌂</span><small>Inicio</small></button>
-    <button data-page="ejercicios"><span>▦</span><small>Ejercicios</small></button>
-    <button data-page="entrenar" class="mobile-nav-main"><span>＋</span><small>Entrenar</small></button>
-    <button data-page="rutinas"><span>▤</span><small>Rutinas</small></button>
-    <button data-page="progreso"><span>↗</span><small>Progreso</small></button>
+    <button data-page="inicio" aria-label="Inicio"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg></span><small>Inicio</small></button>
+    <button data-page="entrenar" aria-label="Entrenar"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9v6M3 10v4m15-5v6m3-5v4M6 12h12"/></svg></span><small>Entrenar</small></button>
+    <button data-page="asistente" aria-label="Coach IA"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v1a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3ZM5 13a3 3 0 0 0 0 6h2m12-6a3 3 0 0 1 0 6h-2M12 10v11m-4-4h8"/></svg></span><small>Coach IA</small></button>
+    <button data-page="nutricion" aria-label="Nutrición"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c-4 0-7 3-7 7 0 6 7 11 7 11s7-5 7-11c0-4-3-7-7-7Zm0 0v18"/></svg></span><small>Nutrición</small></button>
+    <button data-page="progreso" aria-label="Progreso"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20V4m0 16h18M7 15l4-4 3 2 6-7m-4 0h4v4"/></svg></span><small>Progreso</small></button>
   </nav>
   <div id="modalRoot"></div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="cloud.js"></script>
-  <script src="app.js"></script>
+  <script src="app.js?v=29"></script>
   <script src="integrations.js"></script>
   <script src="motion.js" defer></script>
   <script>
