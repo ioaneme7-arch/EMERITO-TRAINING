@@ -608,3 +608,45 @@ body{
   *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
   .motion-enter,.motion-reveal{opacity:1!important;transform:none!important;filter:none!important}
 }
+
+
+/* ── Motion polish: dialogs, controls, feedback and navigation ── */
+:where(button,a,input,select,textarea):focus-visible{
+  outline:2px solid rgba(255,151,73,.9);
+  outline-offset:3px;
+}
+.btn:active,.quick-action:active,.nav-item:active{
+  transform:scale(.975);
+}
+.nav-item,.quick-action,.btn{ -webkit-tap-highlight-color:transparent; }
+.modal-backdrop{
+  animation:emerito-backdrop-in .22s ease-out both;
+  -webkit-backdrop-filter:blur(8px);
+  backdrop-filter:blur(8px);
+}
+.modal{
+  animation:emerito-modal-in .32s cubic-bezier(.2,.8,.2,1) both;
+  transform-origin:center;
+  border:1px solid rgba(255,255,255,.1);
+  box-shadow:0 28px 90px rgba(0,0,0,.52),inset 0 1px 0 rgba(255,255,255,.07);
+}
+.toast{
+  box-shadow:0 12px 34px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.08);
+  -webkit-backdrop-filter:blur(16px);
+  backdrop-filter:blur(16px);
+}
+.form-control:focus,input:focus,select:focus,textarea:focus{
+  border-color:rgba(255,142,54,.62);
+  box-shadow:0 0 0 3px rgba(255,118,0,.09);
+}
+@keyframes emerito-backdrop-in{from{opacity:0}to{opacity:1}}
+@keyframes emerito-modal-in{
+  from{opacity:0;transform:translate3d(0,12px,0) scale(.975);filter:blur(4px)}
+  to{opacity:1;transform:translate3d(0,0,0) scale(1);filter:blur(0)}
+}
+@media(max-width:760px){
+  .modal{animation:emerito-modal-in .25s cubic-bezier(.2,.8,.2,1) both}
+}
+@media(prefers-reduced-motion:reduce){
+  .modal,.modal-backdrop{animation:none!important}
+}
